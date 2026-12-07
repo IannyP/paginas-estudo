@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Leitor de vídeos · Ler junto</title>
+<style>
+html,body{margin:0;height:100%;background:#1a1433;font:14px Roboto,Arial,sans-serif}
+#top{position:fixed;top:0;left:0;right:0;height:40px;z-index:5;display:flex;gap:8px;align-items:center;padding:0 12px;background:#2b2150;color:#fff}
+#top input{flex:1;min-width:0;border:0;border-radius:14px;padding:6px 12px;font:13px Roboto,Arial,sans-serif}
+#top button,#top a{border:0;border-radius:14px;background:#7c5cff;color:#fff;font:700 12px Roboto,Arial,sans-serif;padding:7px 12px;cursor:pointer;text-decoration:none;white-space:nowrap}
+#top .st{font-size:11px;color:#cfc6f3;white-space:nowrap}
+#pl{position:fixed;top:40px;left:0;right:0;height:min(44vh,calc(100vw*9/16));background:#000;display:flex;justify-content:center}
+#pl iframe{height:100%;aspect-ratio:16/9;max-width:100%;border:0}
+#vazio{position:fixed;top:40px;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;color:#cfc6f3;text-align:center;padding:30px}
+#bibyt{top:var(--pt)!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;border-left:0!important;box-shadow:none!important}
+</style></head><body>
+<div id="top"><input id="u" placeholder="Cole aqui o link do vídeo do YouTube e tecle Enter"><button id="go">Abrir</button><span class="st" id="st"></span><button id="alt" style="display:none" title="Se o vídeo der erro, tente o outro player">↻ Player</button><a id="yt" target="_blank" rel="noopener" style="display:none">↗ YouTube</a></div>
+<div id="pl"></div>
+<div id="vazio"><div>Cole o link de um vídeo do YouTube na barra de cima<br>para ver o vídeo e ler a transcrição junto, com highlights e anotações.</div></div>
+<script src="leitor-shim.js"></script>
+<script src="leitor-janela.js"></script>
+<script src="leitor-painel.js"></script>
+</body></html>

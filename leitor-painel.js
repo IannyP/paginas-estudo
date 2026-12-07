@@ -1,0 +1,222 @@
+/* Biblioteca de Aulas - Ler junto no YouTube
+   Painel ao lado do vídeo: transcrição que acompanha o vídeo palavra por palavra,
+   highlights (6 cores, etiquetas, comentário) e anotações por vídeo.
+   Tudo fica salvo só neste navegador (chrome.storage.local). Nada é enviado para fora. */
+(() => {
+  if (window.__bibYT) return; window.__bibYT = true;
+  const COR = { y: '#fde68a', g: '#bbf7d0', b: '#bfdbfe', p: '#fbcfe8', o: '#fed7aa', v: '#ddd6fe' };
+  const NOME = { y: 'Amarelo', g: 'Verde', b: 'Azul', p: 'Rosa', o: 'Laranja', v: 'Roxo' };
+  const J = window.__BIB_J || null;
+  const $ = (s, r = document) => r.querySelector(s);
+  const el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a)) { if (n === 'on') for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (n === 'style') e.style.cssText = v; else e.setAttribute(n, v); } k.flat().forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c)); }); return e; };
+  const store = { get: (k) => new Promise(r => { try { chrome.storage.local.get(k, o => r(o[k])); } catch (e) { r(undefined); } }), set: (k, v) => { try { chrome.storage.local.set({ [k]: v }); } catch (e) {} } };
+  const vid = () => J ? J.id : (new URLSearchParams(location.search).get('v') || '');
+  const tf = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const video = () => J ? J.fake : ($('video.html5-main-video') || $('video'));
+  const TOP = () => J ? J.top() : 56;
+
+  /* ---------- transcrição ---------- */
+  const DIAG = [];
+  async function viaInner() {
+    const html = await (await fetch('https://www.youtube.com/watch?v=' + vid(), { credentials: 'include' })).text();
+    const m = html.match(/"getTranscriptEndpoint":\{"params":"([^"]+)"/);
+    if (!m) { DIAG.push('a página do vídeo não trouxe o endereço da transcrição (' + html.length + ' bytes)'); return null; }
+    let pr = m[1].replace(/\\u003d/g, '=').replace(/\\u0026/g, '&'); try { pr = decodeURIComponent(pr); } catch (e) {}
+    const cv = (html.match(/"INNERTUBE_CONTEXT_CLIENT_VERSION":"([^"]+)"/) || [])[1] || '2.20250101.00.00';
+    const key = (html.match(/"INNERTUBE_API_KEY":"([^"]+)"/) || [])[1];
+    const r = await fetch('https://www.youtube.com/youtubei/v1/get_transcript?prettyPrint=false' + (key ? '&key=' + key : ''), { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ context: { client: { clientName: 'WEB', clientVersion: cv, hl: 'pt', gl: 'BR' } }, params: pr }) });
+    if (!r.ok) { DIAG.push('get_transcript respondeu ' + r.status); return null; }
+    const j = await r.json(); const out = [];
+    (function walk(o) { if (!o || typeof o !== 'object') return; if (o.transcriptSegmentRenderer) { const g = o.transcriptSegmentRenderer; const s = ((g.snippet && g.snippet.runs) || []).map(x => x.text || '').join('').replace(/\s+/g, ' ').trim(); if (s) out.push({ t: (+g.startMs || 0) / 1000, s }); return; } for (const k in o) walk(o[k]); })(j);
+    if (!out.length) DIAG.push('get_transcript veio sem trechos');
+    return out.length ? out : null;
+  }
+  async function viaJson() {
+    const html = await (await fetch(J ? 'https://www.youtube.com/watch?v=' + J.id : location.href, { credentials: 'include' })).text();
+    const m = html.match(/"captionTracks":(\[.*?\])(?:,"audioTracks"|,"translationLanguages"|,"defaultAudioTrackIndex")/);
+    if (!m) return null;
+    const tr = JSON.parse(m[1]);
+    const t = tr.find(x => /^pt/i.test(x.languageCode) && x.kind !== 'asr') || tr.find(x => /^pt/i.test(x.languageCode)) || tr.find(x => x.kind !== 'asr') || tr[0];
+    if (!t) return null;
+    const r = await fetch(t.baseUrl + '&fmt=json3', { credentials: 'include' }); const txt = await r.text(); if (!txt) return null;
+    const j = JSON.parse(txt); const out = [];
+    (j.events || []).forEach(e => { if (!e.segs) return; const s = e.segs.map(x => x.utf8 || '').join('').replace(/\s*\n\s*/g, ' ').trim(); if (s) out.push({ t: (e.tStartMs || 0) / 1000, s }); });
+    return out.length ? out : null;
+  }
+  async function viaDom() {
+    if (J) return null;
+    const SEG = 'ytd-transcript-segment-renderer, transcript-segment-view-model';
+    const abre = () => { const b = $('ytd-video-description-transcript-section-renderer button') || [...document.querySelectorAll('button')].find(x => /transcri/i.test((x.getAttribute('aria-label') || '') + ' ' + x.textContent)); if (b) { b.click(); return true; } return false; };
+    const painel = () => document.querySelector('ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-searchable-transcript"]');
+    if (!document.querySelector(SEG)) {
+      if (!abre()) { const mais = $('#description-inline-expander #expand, tp-yt-paper-button#expand, #expand'); if (mais) mais.click(); await wait(700); abre(); }
+      await wait(500);
+      if (!document.querySelector(SEG)) { const pn = painel(); if (pn) pn.setAttribute('visibility', 'ENGAGEMENT_PANEL_VISIBILITY_EXPANDED'); }
+    }
+    for (let i = 0; i < 30 && !document.querySelector(SEG); i++) await wait(300);
+    const nos = [...document.querySelectorAll(SEG)]; if (!nos.length) return null;
+    const out = nos.map(n => {
+      const te = n.querySelector('.segment-timestamp, [class*="Timestamp"]'); const ts = ((te && te.textContent) || '').trim();
+      const xe = n.querySelector('.segment-text, [class*="SegmentText"], span[role="text"], .yt-core-attributed-string');
+      let s = ((xe && xe.textContent) || '').replace(/\s+/g, ' ').trim();
+      if (!s) s = n.textContent.replace(ts, '').replace(/\s+/g, ' ').trim();
+      const m = ts.match(/(\d+(?::\d+){1,2})/); if (!m) return null; const p = m[1].split(':').map(Number);
+      return { t: p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1], s };
+    }).filter(x => x && x.s);
+    return out.length ? out : null;
+  }
+  async function carregaCues() {
+    if (window.__BIB_TEST_CUES) return window.__BIB_TEST_CUES;
+    const salvo = await store.get('tx:' + vid()); if (salvo && salvo.length) return salvo;
+    let c = null; try { c = await viaInner(); } catch (e) { DIAG.push('rota 1: ' + e.message); } if (!c) { try { c = await viaJson(); } catch (e) { DIAG.push('rota 2: ' + e.message); } } if (!c) { try { c = await viaDom(); } catch (e) {} }
+    if (c) store.set('tx:' + vid(), c); return c;
+  }
+  const doTexto = txt => { const out = []; txt.split('\n').forEach(l => { const m = l.trim().match(/^\[?\*{0,2}\[?(\d+(?::\d+){1,2})\]?\*{0,2}\]?\s*(.+)$/); if (!m) return; const p = m[1].split(':').map(Number); out.push({ t: p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1], s: m[2].replace(/\*\*/g, '') }); }); return out; };
+
+  if (!J && /[?&]bibauto=1/.test(location.search)) { (async () => { await wait(2500); let c = null; try { c = await carregaCues(); } catch (e) {} try { chrome.runtime.sendMessage({ a: 'txPronto', v: vid(), ok: !!c }); } catch (e) {} })(); return; }
+  /* ---------- painel ---------- */
+  let META = { titulo: '', autor: '', tags: '', tarefas: [] }; let P = null, W = [], paras = [], HL = [], NOTA = '', atual = '', iv = 0, solto = 0, aw = -1, tagsSel = '';
+  const css = `#bibyt{position:fixed;top:56px;right:0;bottom:0;width:min(480px,44vw);z-index:2147483000;background:#fff;color:#2b2150;font:14px/1.5 Roboto,Arial,sans-serif;border-left:1px solid #d9d2f5;box-shadow:-4px 0 18px rgba(60,40,140,.15);display:flex;flex-direction:column}
+#bibyt *{box-sizing:border-box}#bibyt .h{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid #eee;font-weight:700}
+#bibyt .h span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bibyt button{cursor:pointer;border:1px solid #cfc6f3;background:#fff;color:#5b3fd1;border-radius:14px;padding:3px 10px;font:600 12px Roboto,Arial,sans-serif}
+#bibyt button.on{background:#7c5cff;color:#fff;border-color:#7c5cff}
+#bibyt .rd{flex:1;min-height:80px;overflow:auto;padding:10px 14px}
+#bibyt .rd p{margin:0 0 12px;padding:4px 6px;border-radius:8px}#bibyt .rd p.on{background:#f1ecff}
+#bibyt .ts{margin-right:6px;font-size:11px;padding:1px 7px}
+#bibyt .w{cursor:pointer;border-radius:3px}#bibyt .w.ow{background:#7c5cff;color:#fff}
+#bibyt .w.hl{background:var(--hc)}#bibyt .w.hl.ow{background:#7c5cff}
+#bibyt .low{flex:1;min-height:120px;display:flex;border-top:1px solid #eee;overflow:hidden}#bibyt .rl{display:flex;flex-direction:column;gap:2px;padding:6px 4px;border-right:1px solid #eee;background:#faf8ff;overflow:auto}#bibyt .rl button{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;border-radius:10px;background:transparent;color:#6e6592;font:600 10px Roboto,Arial,sans-serif;padding:6px 6px;width:62px}#bibyt .rl button span{font-size:17px}#bibyt .rl button.on{background:#fff;color:#5b3fd1;box-shadow:0 1px 4px rgba(90,60,200,.25)}#bibyt .tb{flex:1;min-width:0;overflow:auto;padding:10px 12px}#bibyt .grip{height:9px;cursor:row-resize;background:linear-gradient(#e9e3ff,#fff);border-top:1px solid #d9d2f5;flex:none}#bibyt .grip:hover{background:#d9d2ff}
+#bibyt .hi{border-left:5px solid var(--hc);background:#faf8ff;border-radius:8px;padding:6px 8px;display:grid;gap:4px}
+#bibyt textarea,#bibyt input{width:100%;border:1px solid #d9d2f5;border-radius:8px;padding:5px 7px;font:13px Roboto,Arial,sans-serif;color:#2b2150;background:#fff}
+#bibyt .dots{display:flex;gap:6px;align-items:center}#bibyt .d{width:18px;height:18px;border-radius:50%;border:2px solid #fff;outline:1px solid #cfc6f3;padding:0;cursor:pointer}#bibyt .d.on{outline:2px solid #5b3fd1}
+#bibyt .cm{color:#6e6592;font-size:12px}
+#bibyt.lat{width:min(900px,64vw);display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,42%);grid-template-rows:auto minmax(0,1fr)}
+#bibyt.lat>.h{grid-column:1/3}#bibyt.lat>.rd{grid-column:1;grid-row:2;height:auto!important;flex:none!important;min-height:0}
+#bibyt.lat>.grip{display:none}#bibyt.lat>.low{grid-column:2;grid-row:2;min-height:0;border-top:0;border-left:1px solid #d9d2f5}
+#bibytbar{position:fixed;z-index:2147483100;background:#2b2150;border-radius:20px;padding:6px 10px;display:none;gap:6px;box-shadow:0 4px 14px #0006}
+#bibytbar .d{width:20px;height:20px;border-radius:50%;border:2px solid #fff;padding:0;cursor:pointer}
+#bibytbtn{position:fixed;right:16px;bottom:86px;z-index:2147483000;border:0;border-radius:20px;background:#7c5cff;color:#fff;font:700 13px Roboto,Arial,sans-serif;padding:10px 16px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}`;
+  document.head.append(el('style', {}, css));
+  const btn = el('button', { id: 'bibytbtn', on: { click: () => (P ? fecha() : abre()) } }, '📖 Ler junto');
+  const bar = el('div', { id: 'bibytbar' }); document.body.append(btn, bar);
+
+  const salvaHL = () => store.set('hl:' + atual, HL); const salvaNota = () => store.set('nt:' + atual, NOTA);
+  const paint = () => { W.forEach(w => { w.el.className = 'w' + (w.el === (W[aw] && W[aw].el) ? ' ow' : ''); w.el.style.removeProperty('--hc'); }); HL.forEach(x => { for (let g = x.a; g <= x.b && g < W.length; g++) { W[g].el.classList.add('hl'); W[g].el.style.setProperty('--hc', COR[x.c]); } }); };
+  const seek = t => { const v = video(); if (v) { v.currentTime = Math.max(0, t); v.play && v.play().catch(() => {}); } };
+
+  function montaTexto(cues, rd) {
+    W = []; paras = []; rd.replaceChildren();
+    cues = cues.slice().sort((a, b) => a.t - b.t);
+    let cur = null;
+    cues.forEach((c, i) => {
+      const ws = c.s.split(/\s+/).filter(Boolean); const fim = cues[i + 1] ? cues[i + 1].t : c.t + ws.length * 0.45;
+      const dur = Math.max(.4, Math.min(fim - c.t, ws.length * 1.3)); const tot = ws.reduce((a, w) => a + w.length + 2, 0); let acc = c.t;
+      if (!cur || cur.len > 260) { const p = el('p', {}); const t0 = c.t; p.append(el('button', { class: 'ts', title: 'Ir para este ponto', on: { click: () => seek(t0) } }, tf(t0))); cur = { p, len: 0, i0: W.length, t: t0 }; paras.push(cur); rd.append(p); }
+      ws.forEach(w => { const d = dur * (w.length + 2) / tot; const s = el('span', { class: 'w', 'data-g': W.length }, w); W.push({ s: acc, el: s, p: paras.length - 1 }); acc += d; cur.p.append(' ', s); cur.len += w.length + 1; });
+    });
+    paras.forEach((p, i) => { p.i1 = paras[i + 1] ? paras[i + 1].i0 - 1 : W.length - 1; });
+  }
+
+  function listaHL(box) {
+    const arr = HL.slice().sort((a, b) => a.a - b.a);
+    box.replaceChildren(...[el('b', {}, '⭐ Highlights (' + arr.length + ')'), arr.length ? null : el('div', { class: 'cm' }, 'Selecione um trecho do texto e escolha uma cor.'),
+      ...arr.map(x => {
+        const n = el('textarea', { rows: '2', placeholder: 'Comentário (opcional)' }); n.value = x.n || ''; n.addEventListener('input', () => { x.n = n.value; salvaHL(); }); n.addEventListener('keydown', e => e.stopPropagation());
+        const tg = el('input', { placeholder: 'Etiquetas separadas por vírgula' }); tg.value = (x.tg || []).join(', '); tg.addEventListener('change', () => { x.tg = tg.value.split(',').map(t => t.trim().replace(/^#/, '')).filter(Boolean); salvaHL(); }); tg.addEventListener('keydown', e => e.stopPropagation());
+        const cores = el('div', { class: 'dots' }, ...Object.keys(COR).map(c => el('button', { class: 'd' + (x.c === c ? ' on' : ''), title: NOME[c], style: 'background:' + COR[c], on: { click: () => { x.c = c; salvaHL(); paint(); listaHL(box); } } })), el('span', { style: 'flex:1' }), el('button', { on: { click: () => { HL = HL.filter(y => y !== x); salvaHL(); paint(); listaHL(box); } } }, 'Remover'));
+        return el('div', { class: 'hi', style: '--hc:' + COR[x.c] }, el('div', {}, el('button', { class: 'ts', on: { click: () => seek(x.t) } }, tf(x.t)), x.tx), cores, tg, n);
+      })].filter(Boolean));
+  }
+
+  const md = () => { const arr = HL.slice().sort((a, b) => a.a - b.a); return '## Highlights\n' + arr.map(x => '- [' + tf(x.t) + '] ' + x.tx + ((x.tg || []).length ? '  ' + x.tg.map(t => '#' + t).join(' ') : '') + (x.n ? '\n  - Comentário: ' + x.n : '')).join('\n') + (NOTA.trim() ? '\n\n## Anotações\n' + NOTA.trim() : ''); };
+  const copia = async (t, b) => { try { await navigator.clipboard.writeText(t); b.textContent = 'Copiado ✓'; } catch (e) { b.textContent = 'Não consegui copiar'; } setTimeout(() => { b.textContent = b.dataset.l; }, 1800); };
+
+  async function abre() {
+    atual = vid(); if (!atual) { btn.textContent = 'Abra um vídeo'; setTimeout(() => btn.textContent = '📖 Ler junto', 1800); return; }
+    const rd = el('div', { class: 'rd' }, el('p', { class: 'cm' }, 'Carregando a transcrição…'));
+    const low = el('div', { class: 'low' }); const hlBox = el('div', { style: 'display:grid;gap:8px' });
+    const nota = el('textarea', { rows: '9', placeholder: 'Anotações desta aula' }); nota.addEventListener('keydown', e => e.stopPropagation()); nota.addEventListener('input', () => { NOTA = nota.value; salvaNota(); });
+    const bC1 = el('button', { 'data-l': 'Copiar highlights e anotações', on: { click: () => copia(md(), bC1) } }, 'Copiar highlights e anotações');
+    const bC2 = el('button', { 'data-l': 'Copiar transcrição', on: { click: () => copia(W.length ? paras.map(p => '[' + tf(p.t) + '] ' + W.slice(p.i0, p.i1 + 1).map(w => w.el.textContent).join(' ')).join('\n\n') : '', bC2) } }, 'Copiar transcrição');
+    const tituloAtual = () => J ? (J.titulo || '') : (($('h1.ytd-watch-metadata, ytd-watch-metadata h1') || {}).textContent || document.title.replace(/ - YouTube$/, '')).trim();
+    const canalAtual = () => J ? (J.canal || '') : (($('ytd-channel-name a, #owner #channel-name a') || {}).textContent || '').trim();
+    const salvaMeta = () => store.set('mt:' + atual, META);
+    const campo = (ph, k, val) => { const i = el('input', { placeholder: ph }); i.value = META[k] || val || ''; i.addEventListener('input', () => { META[k] = i.value; salvaMeta(); }); i.addEventListener('keydown', e => e.stopPropagation()); return i; };
+    const tList = el('div', { class: 'cm' }); const tIn = el('input', { placeholder: 'Nova tarefa (ex.: revisar esta aula)' }); const tD = el('input', { type: 'date' }); [tIn, tD].forEach(i => i.addEventListener('keydown', e => e.stopPropagation()));
+    const pT = () => tList.replaceChildren(...META.tarefas.map((x, i) => el('div', {}, '☐ ' + x.t + (x.d ? ' · ' + x.d.split('-').reverse().join('/') : '') + ' ', el('button', { on: { click: () => { META.tarefas.splice(i, 1); salvaMeta(); pT(); } } }, '×'))));
+    const bT = el('button', { on: { click: () => { if (!tIn.value.trim()) return; META.tarefas.push({ t: tIn.value.trim(), d: tD.value }); tIn.value = ''; salvaMeta(); pT(); } } }, '+ Tarefa');
+    const dados = el('div', { style: 'display:grid;gap:6px' }, el('b', {}, '🗂 Nota Geral no Capacities'), campo('Título da nota', 'titulo', tituloAtual()), campo('Autor / professor', 'autor', canalAtual()), campo('Tags (separadas por vírgula)', 'tags'));
+    if (J && J.pronto) { try { await Promise.race([J.pronto, wait(2500)]); } catch (e) {} }
+    META = Object.assign({ titulo: '', autor: '', tags: '', tarefas: [] }, (await store.get('mt:' + atual)) || {}); if (!META.titulo) META.titulo = tituloAtual(); if (!META.autor) META.autor = canalAtual(); salvaMeta();
+    dados.querySelectorAll('input:not([type=date])').forEach((i, k) => { if (k === 0) i.value = META.titulo; if (k === 1) i.value = META.autor; if (k === 2) i.value = META.tags; }); pT();
+    const info = el('div', { class: 'cm' });
+    const mapa = el('textarea', { rows: '9', placeholder: 'Esboço do mapa mental em tópicos (um por linha; use 2 espaços ou Tab para criar sub-tópicos):\nTema central\n  Ramo 1\n    Detalhe\n  Ramo 2' }); mapa.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Tab') { e.preventDefault(); const p = mapa.selectionStart; mapa.setRangeText('  ', p, mapa.selectionEnd, 'end'); mapa.dispatchEvent(new Event('input')); } });
+    mapa.value = (await store.get('mm:' + atual)) || ''; mapa.addEventListener('input', () => store.set('mm:' + atual, mapa.value));
+    const bApp = el('button', { class: 'on', 'data-l': '📤 Copiar pacote para a Biblioteca (Capacities)', on: { click: async () => {
+      const cabeca = META.titulo || tituloAtual(); const canal = META.autor || canalAtual();
+      const pk = { v: 1, id: atual, url: 'https://www.youtube.com/watch?v=' + atual, titulo: cabeca.trim(), canal, nota: NOTA, autor: canal, tags: (META.tags || '').split(/[,;]/).map(t => t.trim().replace(/^#/, '')).filter(Boolean), tarefas: META.tarefas, hl: HL, cues: W.length ? paras.map(p => ({ t: p.t, s: W.slice(p.i0, p.i1 + 1).map(w => w.el.textContent).join(' ') })) : [] };
+      const txt = 'BIBYT1:' + btoa(unescape(encodeURIComponent(JSON.stringify(pk))));
+      try { await navigator.clipboard.writeText(txt); info.textContent = 'Pacote copiado. No app, clique em ＋ Link › “Importar da extensão” e cole.'; bApp.textContent = 'Copiado ✓'; } catch (e) { info.textContent = 'Não consegui copiar automaticamente.'; }
+      setTimeout(() => { bApp.textContent = bApp.dataset.l; }, 2500); } } }, '📤 Copiar pacote para a Biblioteca (Capacities)');
+    const tarefasBox = el('div', { style: 'display:grid;gap:6px' }, el('b', {}, '✅ Tarefas desta aula'), el('div', { class: 'dots' }, tIn, tD, bT), tList, el('div', { class: 'cm' }, 'Elas são criadas na agenda do app (e no Capacities) quando você importar o pacote.'));
+    const capBox = el('div', { style: 'display:grid;gap:8px' }, dados, el('div', { class: 'cm' }, 'Título, autor e tags valem para a Nota Geral que será criada no Capacities, com o link deste vídeo.'), bApp, info, el('div', { class: 'dots' }, bC1, bC2));
+    const transc = () => W.length ? paras.map(p => '[' + tf(p.t) + '] ' + W.slice(p.i0, p.i1 + 1).map(w => w.el.textContent).join(' ')).join('\n') : '';
+    const PR = [
+      ['📝 Nota de aula', 'Você é minha assistente de estudos (sou estudante de Nutrição e auditora). Com base APENAS na transcrição abaixo, escreva uma nota de aula em português, com: resumo em 5 linhas; tópicos e subtópicos na ordem da aula; conceitos-chave com definição; o que é bem estabelecido versus hipótese/mecanismo plausível, quando o conteúdo permitir; pontos para revisar. Não invente nada que não esteja na transcrição e indique [trecho incerto] quando a transcrição parecer errada.'],
+      ['🏷️ Tags', 'Com base apenas na transcrição abaixo, sugira de 6 a 10 tags curtas, em português, minúsculas e sem espaços (use hífen), para eu organizar esta aula no Capacities. Responda só com as tags separadas por vírgula.'],
+      ['🗺️ Mapa mental', 'Com base apenas na transcrição abaixo, monte um mapa mental em tópicos indentados (2 espaços por nível): um tema central, ramos principais por assunto na ordem da aula e folhas com fatos concretos. Responda só com o esboço indentado.'],
+      ['🎨 Prompt de infográfico', 'Com base apenas na transcrição abaixo, proponha a lista de infográficos didáticos necessários (um por tópico) e, para cada um, escreva um prompt pronto para gerar a imagem: A4 vertical, em português, estilo editorial, processos explicados passo a passo com setas numeradas, fundo claro suave. Não acrescente informações que não estejam na transcrição.'],
+      ['❓ Perguntas de revisão', 'Com base apenas na transcrição abaixo, crie 10 perguntas de revisão (com a resposta logo abaixo de cada) para eu estudar esta aula.']];
+    const iaBox = el('div', { style: 'display:grid;gap:8px' }, el('div', { class: 'cm' }, 'A IA fica no app e no seu chat; a extensão não tem acesso a ela. Estes botões copiam um prompt pronto, já com a transcrição, para você colar no Claude (ou no ChatGPT). Cole depois o resultado aqui, nas abas Anotações, Mapa mental ou na tag.'), ...PR.map(([l, p]) => { const b = el('button', { 'data-l': l, on: { click: () => copia(p + '\n\nTítulo: ' + (META.titulo || tituloAtual()) + '\nLink: https://www.youtube.com/watch?v=' + atual + '\n\nTRANSCRIÇÃO:\n' + transc(), b) } }, l); return b; }));
+    const TABS = [['nota', '✍️', 'Anotações', el('div', { style: 'display:grid;gap:6px' }, nota)], ['hl', '⭐', 'Highlights', hlBox], ['tar', '✅', 'Tarefas', tarefasBox], ['cap', '🗂️', 'Capacities', capBox]];
+    const corpo = el('div', { class: 'tb' }); const rail = el('nav', { class: 'rl' }); let aba = 'nota';
+    const mostra = k => { aba = k; rail.replaceChildren(...TABS.map(([id, ic, l]) => el('button', { class: id === k ? 'on' : '', on: { click: () => mostra(id) } }, el('span', {}, ic), l))); corpo.replaceChildren(TABS.find(t => t[0] === k)[3]); store.set('aba', k); };
+    low.append(rail, corpo);
+    const grip = el('div', { class: 'grip', title: 'Arraste para ajustar a altura' });
+    P = el('div', { id: 'bibyt' }, el('div', { class: 'h' }, el('span', {}, '📖 Ler junto'), el('button', { title: 'Alternar: ferramentas ao lado / embaixo', on: { click: async () => { const l = P.classList.toggle('lat'); store.set('lay', l ? 1 : 0); } } }, '⇄'), J ? null : el('button', { title: 'Abrir numa janela com o vídeo embutido', on: { click: () => { try { chrome.runtime.sendMessage({ a: 'janela', v: atual }); } catch (e) {} } } }, '🪟 Vídeo embutido'), J ? null : el('button', { on: { click: fecha } }, '✕')), rd, grip, low); document.body.append(P);
+ const lay = await store.get('lay'); if (lay !== 0) P.classList.add('lat');    const hFr = async () => { const f = (await store.get('split')) || 0.5; rd.style.flex = 'none'; rd.style.height = Math.round((innerHeight - TOP() - 40) * f) + 'px'; return f; }; await hFr();
+    grip.addEventListener('mousedown', ev => { ev.preventDefault(); const mv = e => { const top = P.getBoundingClientRect().top + 42; const h = Math.max(100, Math.min(innerHeight - top - 150, e.clientY - top)); rd.style.height = h + 'px'; store.set('split', h / (innerHeight - TOP() - 40)); }; const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); }; addEventListener('mousemove', mv); addEventListener('mouseup', up); });
+    mostra((await store.get('aba')) || 'nota');
+    HL = (await store.get('hl:' + atual)) || []; NOTA = (await store.get('nt:' + atual)) || ''; nota.value = NOTA;
+    let cues = await carregaCues();
+    if (!cues && J) { rd.replaceChildren(el('p', { class: 'cm' }, 'Buscando a transcrição automaticamente… uma aba abre e fecha sozinha (até 1 min).')); await new Promise(r => { try { chrome.runtime.sendMessage({ a: 'buscaTx', v: atual }, () => { void chrome.runtime.lastError; r(); }); } catch (e) { r(); } }); cues = await store.get('tx:' + atual); if (!cues || !cues.length) cues = null; }
+    if (!cues) {
+      const ta = el('textarea', { rows: '8', placeholder: 'Não consegui obter a transcrição automaticamente. Cole aqui o texto. Com minutos (0:05 Texto) o sincronismo é exato; sem minutos, eu distribuo pela duração do vídeo (estimado).' }); ta.addEventListener('keydown', e => e.stopPropagation());
+      rd.replaceChildren(DIAG.length ? el('p', { class: 'cm', style: 'color:#b45309' }, 'Detalhe técnico: ' + DIAG.join(' · ')) : null, el('p', { class: 'cm' }, J ? 'Não consegui buscar a transcrição aqui. Se você já usou o “Ler junto” na página deste vídeo no YouTube, ela fica salva e aparece sozinha. Senão, cole o texto abaixo (uma linha por trecho, com o minuto).' : 'Este vídeo não mostrou a transcrição (talvez não tenha legenda). Abra “Mostrar transcrição” na descrição do vídeo e tente de novo, ou cole o texto abaixo.'), ta, el('button', { on: { click: () => { let c = doTexto(ta.value); if (!c.length) { const ps = ta.value.split(/\n+/).map(x => x.trim()).filter(Boolean); const nw = ps.reduce((a, x) => a + x.split(/\s+/).length, 0); const vv = video(); const dur = (vv && (vv.duration || 0)) || 0; const rate = dur > 60 ? dur / nw : 0.45; let acc = 0; c = ps.map(x => { const o = { t: acc, s: x }; acc += x.split(/\s+/).length * rate; return o; }); if (!c.length) { ta.placeholder = 'Cole o texto da transcrição.'; return; } } store.set('tx:' + atual, c); iniciaLeitura(c); } } }, 'Usar este texto'), el('button', { on: { click: () => { rd.replaceChildren(); abre2(); } } }, 'Tentar de novo'));
+      listaHL(hlBox); P.__rd = rd; P.__hl = hlBox; return;
+    }
+    P.__rd = rd; P.__hl = hlBox; iniciaLeitura(cues);
+    function abre2() { fecha(); abre(); }
+    function iniciaLeitura(c) { montaTexto(c, rd); paint(); listaHL(hlBox); aw = -1; clearInterval(iv); iv = setInterval(tick, 200); ['wheel', 'touchstart', 'pointerdown'].forEach(ev => rd.addEventListener(ev, () => { solto = Date.now(); }, { passive: true })); rd.addEventListener('mouseup', () => setTimeout(selecao, 10)); rd.addEventListener('click', ev => { const w = ev.target.closest && ev.target.closest('.w'); const s = getSelection(); if (w && (!s || s.isCollapsed)) seek(W[+w.dataset.g].s); }); }
+  }
+  function fecha() { clearInterval(iv); if (P) P.remove(); P = null; bar.style.display = 'none'; }
+
+  function tick() {
+    if (!P || vid() !== atual) { if (P && vid() !== atual) { fecha(); abre(); } return; }
+    const v = video(); if (!v || !W.length) return; const t = v.currentTime;
+    let a = 0, b = W.length - 1, k = 0; while (a <= b) { const m = (a + b) >> 1; if (W[m].s <= t) { k = m; a = m + 1; } else b = m - 1; }
+    if (k !== aw) {
+      if (aw >= 0 && W[aw]) W[aw].el.classList.remove('ow'); aw = k; W[k].el.classList.add('ow');
+      const pn = W[k].p; paras.forEach((p, i) => p.p.classList.toggle('on', i === pn));
+      if (Date.now() - solto > 8000) { const rd = P.__rd, r = rd.getBoundingClientRect(), q = W[k].el.getBoundingClientRect(); if (q.bottom > r.top + r.height * .7 || q.top < r.top + r.height * .12) rd.scrollTo({ top: rd.scrollTop + (q.top - r.top) - r.height * .35, behavior: 'smooth' }); }
+    }
+  }
+
+  /* ---------- seleção -> highlight ---------- */
+  function selecao() {
+    const s = getSelection(); if (!s || s.isCollapsed || !P) { bar.style.display = 'none'; return; }
+    const sp = n => { n = n.nodeType === 3 ? n.parentElement : n; return n && n.closest ? n.closest('.w') : null; };
+    let A = sp(s.anchorNode), B = sp(s.focusNode); if (!A || !B) { bar.style.display = 'none'; return; }
+    let a = +A.dataset.g, b = +B.dataset.g; if (a > b) [a, b] = [b, a];
+    const r = s.getRangeAt(0).getBoundingClientRect();
+    bar.style.display = 'flex'; bar.style.left = Math.max(8, r.left) + 'px'; bar.style.top = Math.max(8, r.top - 44) + 'px';
+    bar.replaceChildren(...Object.keys(COR).map(c => el('button', { class: 'd', title: NOME[c], style: 'background:' + COR[c], on: { mousedown: ev => ev.preventDefault(), click: () => {
+      const tx = W.slice(a, b + 1).map(w => w.el.textContent).join(' ');
+      HL.push({ a, b, t: W[a].s, tx, c, n: '', tg: [] }); salvaHL(); getSelection().removeAllRanges(); bar.style.display = 'none'; paint(); listaHL(P.__hl);
+    } } })));
+  }
+  document.addEventListener('mousedown', ev => { if (!bar.contains(ev.target)) bar.style.display = 'none'; });
+  if (J) { btn.style.display = 'none'; abre(); }
+})();
