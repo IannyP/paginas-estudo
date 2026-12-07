@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 06 – Alergia alimentar não mediada pela IgE – Parte 1 · Formação em Nutrição Funcional 3.0</title>
+<style>
+:root{
+  --l50:#f7f3fc;--l100:#efe7f9;--l200:#ddd0f1;--l300:#c4aee6;--l400:#a688d6;--l500:#8a63c4;--l600:#6f4aa8;--l700:#573684;--l800:#3f2762;
+  --txt:#2b2438;--mut:#6b6280;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--l50);color:var(--txt);font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.7;font-size:17px}
+header.hero{background:linear-gradient(135deg,var(--l700),var(--l500));color:#fff;padding:48px 20px 40px}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header .wrap{padding:0}
+.kicker{text-transform:uppercase;letter-spacing:.12em;font-size:.8rem;opacity:.85;margin:0 0 8px}
+h1{margin:0 0 10px;font-size:2rem;line-height:1.25}
+.meta{margin:0;opacity:.9;font-size:.95rem}
+nav.toc{background:#fff;border:1px solid var(--l200);border-radius:12px;padding:18px 24px;margin:28px 0}
+nav.toc h2{margin:0 0 8px;font-size:1.1rem;color:var(--l700);border:0;padding:0}
+nav.toc ol{margin:0;padding-left:22px;columns:2;column-gap:32px}
+nav.toc a{color:var(--l600);text-decoration:none}
+nav.toc a:hover{text-decoration:underline}
+section{background:#fff;border:1px solid var(--l200);border-radius:14px;padding:26px 30px;margin:24px 0}
+h2{color:var(--l700);font-size:1.5rem;margin:0 0 14px;padding-bottom:8px;border-bottom:2px solid var(--l200)}
+h3{color:var(--l600);font-size:1.15rem;margin:22px 0 8px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:24px}
+li{margin-bottom:5px}
+.box{border-left:5px solid var(--l500);background:var(--l100);border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0}
+.box strong.t{display:block;color:var(--l800);margin-bottom:4px;text-transform:uppercase;font-size:.78rem;letter-spacing:.08em}
+.box.ex{background:#fbf8ff;border-left-color:var(--l300);border:1px dashed var(--l300);border-left:5px solid var(--l400)}
+.box.att{background:#f3eafc;border-left-color:var(--l700)}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:8px 12px 8px 54px;margin-bottom:10px;background:var(--l50);border:1px solid var(--l200);border-radius:10px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--l600);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{border:1px solid var(--l200);border-radius:12px;padding:14px 16px;background:var(--l50)}
+.card h4{margin:0 0 8px;color:var(--l700)}
+.card.bad{background:#f5edf9;border-color:var(--l300)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.95rem}
+th,td{border:1px solid var(--l200);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--l600);color:#fff}
+tr:nth-child(even) td{background:var(--l50)}
+figure{margin:18px 0;text-align:center}
+figure svg{max-width:100%;height:auto}
+figcaption{font-size:.88rem;color:var(--mut);margin-top:6px}
+dl dt{font-weight:700;color:var(--l700);margin-top:12px}
+dl dd{margin:2px 0 0 0}
+details{background:var(--l50);border:1px solid var(--l200);border-radius:10px;padding:10px 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;color:var(--l700)}
+footer{text-align:center;color:var(--mut);font-size:.88rem;padding:24px 20px 40px}
+@media(max-width:700px){.cols{grid-template-columns:1fr}nav.toc ol{columns:1}h1{font-size:1.6rem}section{padding:20px}}
+@media print{
+  body{background:#fff;font-size:11pt}
+  header.hero{background:#fff;color:#000;border-bottom:3px solid var(--l600);padding:10px 0}
+  section,nav.toc{border:1px solid #bbb;break-inside:avoid-page;margin:12px 0}
+  .box,.card,figure,.steps li{break-inside:avoid}
+  details{border:1px solid #bbb}
+  details>*{display:block}
+  a{color:#000;text-decoration:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Formação em Nutrição Funcional 3.0 · Aula 06</p>
+    <h1>Alergia alimentar não mediada pela IgE – Parte 1</h1>
+    <p class="meta">Introdução: importância clínica, epidemiologia, tolerância oral, permeabilidade intestinal e fatores de risco · Profa. Raquel Schwanck (farmacêutica e nutricionista)</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+<nav class="toc" aria-label="Sumário">
+  <h2>Sumário</h2>
+  <ol>
+    <li><a href="#visao">Visão geral</a></li>
+    <li><a href="#importancia">Por que esta aula é tão importante</a></li>
+    <li><a href="#epidemio">Dados epidemiológicos</a></li>
+    <li><a href="#intestino">O intestino como porta de entrada</a></li>
+    <li><a href="#tolerancia">Tolerância × alergia: o passo a passo</a></li>
+    <li><a href="#gatilhos">O que torna a barreira permeável</a></li>
+    <li><a href="#fatores">Fatores de risco e de proteção</a></li>
+    <li><a href="#genetica">Predisposição genética e ômicas</a></li>
+    <li><a href="#proxima">O que vem na próxima aula</a></li>
+    <li><a href="#glossario">Glossário</a></li>
+    <li><a href="#revisao">Perguntas de revisão</a></li>
+  </ol>
+</nav>
+
+<section id="visao">
+  <h2>1. Visão geral</h2>
+  <p>Nesta aula, a professora apresenta as alergias alimentares sob a ótica da nutrição funcional. O foco da Parte 1 é a <strong>introdução ao tema</strong>: por que ele é prioritário, o que dizem os dados de prevalência, como o intestino decide entre <em>tolerar</em> ou <em>reagir</em> a um antígeno alimentar e quais fatores aumentam ou reduzem o risco de alergia.</p>
+  <p>Estão previstos para o conjunto da aula: dados epidemiológicos, componentes-chave do sistema imune, classificações, manifestações clínicas, diagnóstico e tratamento. A classificação e os sintomas ficam para a próxima aula.</p>
+  <div class="box">
+    <strong class="t">Ideia central</strong>
+    Tudo começa no intestino: é ali que se decide se haverá <strong>tolerância</strong> ou <strong>reatividade</strong> a um antígeno alimentar.
+  </div>
+</section>
+
+<section id="importancia">
+  <h2>2. Por que esta aula é tão importante</h2>
+  <p>A professora afirma que, se fosse escolher, esta seria uma das aulas mais importantes do curso. Dois pontos justificam isso:</p>
+  <ul>
+    <li><strong>Matriz da nutrição funcional:</strong> a alergia alimentar se enquadra no elemento central <em>defesa e reparo</em>.</li>
+    <li><strong>Pirâmide das prioridades:</strong> a sensibilidade/alergia alimentar foi apresentada como o primeiro item a ser tratado, por estar relacionada a todos os demais pontos da pirâmide e da matriz.</li>
+  </ul>
+  <div class="box att">
+    <strong class="t">Conceito-chave</strong>
+    Se os alérgenos alimentares não forem eliminados da dieta do paciente, todos os demais elementos da matriz e da pirâmide ficam prejudicados.
+  </div>
+  <h3>Consequência prática</h3>
+  <ol class="steps">
+    <li>Saber identificar clinicamente as condições que sugerem alergia alimentar.</li>
+    <li>Identificar a qual alimento o paciente reage.</li>
+    <li>Retirar esse alimento da dieta, favorecendo a restauração da saúde do paciente.</li>
+  </ol>
+</section>
+
+<section id="epidemio">
+  <h2>3. Dados epidemiológicos</h2>
+  <table>
+    <tr><th>Fonte / contexto</th><th>Informação apresentada na aula</th></tr>
+    <tr><td>Organização Mundial de Alergias</td><td>Prevalência de alergia (em geral) no mundo de cerca de 10% a 40%.</td></tr>
+    <tr><td>Academia Europeia de Alergia e Imunologia Clínica (2016)</td><td>Alergia como a doença crônica mais comum na Europa; mais de 150 milhões de europeus com alergia crônica; previsão de que, em 2025, metade dos europeus seria afetada.</td></tr>
+    <tr><td>Alergia alimentar</td><td>Até cerca de 10% dos adultos e crianças no mundo.</td></tr>
+    <tr><td>Mapa global (alergias em geral)</td><td>Maior prevalência na América do Norte; Canadá e Estados Unidos com cerca de 7,6% dos indivíduos (a idade dos grupos estudados aparece entre parênteses no mapa).</td></tr>
+  </table>
+  <div class="box ex">
+    <strong class="t">Atenção à interpretação</strong>
+    Muitos dados citados referem-se a alergias em geral. Condições como urticária, atopia, rinites e sinusites podem estar associadas a alergias alimentares, por isso, ao avaliar um paciente alérgico, deve-se considerar o alimento como possível causa.
+  </div>
+  <p>A professora ressalta que existem confusões de conceitos e dificuldades para identificar o tipo de alergia, então o número real pode estar <strong>subestimado</strong>: a alergia alimentar talvez seja mais prevalente do que se imagina.</p>
+</section>
+
+<section id="intestino">
+  <h2>4. O intestino como porta de entrada</h2>
+  <p>O intestino é o local de maior contato com o alimento e, portanto, a principal interface entre o interior do organismo e o mundo externo. Nele encontramos:</p>
+  <ul>
+    <li><strong>Enterócitos:</strong> células epiteliais intestinais.</li>
+    <li><strong>Células M:</strong> células especializadas, localizadas entre os enterócitos, associadas a linfócitos T e B.</li>
+    <li><strong>Junções apertadas (<em>tight junctions</em>):</strong> formadas por proteínas como ocludina e claudinas (a transcrição também cita a zonulina), que unem um enterócito ao outro.</li>
+    <li><strong>Células dendríticas e macrófagos:</strong> captam antígenos e os apresentam ao sistema imune.</li>
+  </ul>
+
+  <figure>
+    <svg viewBox="0 0 640 230" role="img" aria-label="Esquema simplificado do epitélio intestinal com enterócitos, célula M e junção apertada">
+      <rect x="0" y="0" width="640" height="230" fill="#f7f3fc" rx="10"/>
+      <text x="20" y="28" font-size="14" fill="#573684" font-weight="700">Lúmen intestinal (alimento / antígenos)</text>
+      <rect x="40" y="90" width="110" height="50" fill="#c4aee6" stroke="#573684"/>
+      <text x="95" y="120" font-size="13" text-anchor="middle" fill="#3f2762">Enterócito</text>
+      <rect x="150" y="90" width="110" height="50" fill="#8a63c4" stroke="#573684"/>
+      <text x="205" y="120" font-size="13" text-anchor="middle" fill="#fff">Célula M</text>
+      <rect x="260" y="90" width="110" height="50" fill="#c4aee6" stroke="#573684"/>
+      <text x="315" y="120" font-size="13" text-anchor="middle" fill="#3f2762">Enterócito</text>
+      <rect x="370" y="90" width="110" height="50" fill="#c4aee6" stroke="#573684"/>
+      <text x="425" y="120" font-size="13" text-anchor="middle" fill="#3f2762">Enterócito</text>
+      <rect x="258" y="90" width="4" height="50" fill="#3f2762"/>
+      <text x="262" y="82" font-size="11" fill="#3f2762" text-anchor="middle">tight junction</text>
+      <path d="M205 45 L205 85" stroke="#6f4aa8" stroke-width="3" fill="none"/>
+      <polygon points="205,88 199,78 211,78" fill="#6f4aa8"/>
+      <text x="215" y="62" font-size="12" fill="#573684">via células M</text>
+      <path d="M262 45 L262 85" stroke="#a688d6" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
+      <text x="475" y="62" font-size="12" fill="#573684">via paracelular (entre células)</text>
+      <path d="M470 66 L270 88" stroke="#a688d6" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/>
+      <text x="20" y="180" font-size="14" fill="#573684" font-weight="700">Lâmina própria / subepitélio (células dendríticas, macrófagos)</text>
+      <circle cx="205" cy="200" r="14" fill="#ddd0f1" stroke="#6f4aa8"/>
+      <text x="228" y="204" font-size="12" fill="#3f2762">célula dendrítica</text>
+    </svg>
+    <figcaption>Esquema simplificado e ilustrativo (sem escala) das duas rotas de passagem de antígenos.</figcaption>
+  </figure>
+
+  <div class="box">
+    <strong class="t">Conceito-chave</strong>
+    Quando os antígenos são processados pelas células M, normalmente se origina a <strong>tolerância oral</strong>: o corpo entende que deve tolerar aquele alimento.
+  </div>
+</section>
+
+<section id="tolerancia">
+  <h2>5. Tolerância × alergia: o passo a passo</h2>
+  <p>Antígenos que atravessam o epitélio podem induzir tolerância ou alergia. A aula compara os dois caminhos (esquema A e B).</p>
+
+  <div class="cols">
+    <div class="card">
+      <h4>A. Caminho da tolerância</h4>
+      <ol class="steps">
+        <li>Antígenos alimentares são captados pelas <strong>células M</strong>.</li>
+        <li><strong>Células dendríticas</strong> os captam e migram para o <strong>linfonodo mesentérico</strong>.</li>
+        <li>Produzem <strong>TGF-beta</strong> e <strong>IDO</strong> (indoleamina 2,3-dioxigenase).</li>
+        <li>Células T <em>naive</em> são ativadas em <strong>células T regulatórias</strong>.</li>
+        <li>As T reguladoras estimulam <strong>IL-10</strong> e TGF-beta (perfil anti-inflamatório): <strong>tolerância</strong>.</li>
+      </ol>
+    </div>
+    <div class="card bad">
+      <h4>B. Caminho da alergia</h4>
+      <ol class="steps">
+        <li>Há degradação das <strong>tight junctions</strong> e aumento da permeabilidade.</li>
+        <li><strong>Macromoléculas</strong> passam pela via paracelular, que deixa de ser seletiva.</li>
+        <li>Células dendríticas as captam e estimulam a expressão de <strong>IL-33</strong> (pró-inflamatória).</li>
+        <li>Isso induz a molécula coestimuladora <strong>OX40L</strong> na célula dendrítica.</li>
+        <li>No linfonodo mesentérico, células T <em>naive</em> se diferenciam em <strong>TH2</strong> (perfil inflamatório): <strong>alergia</strong>.</li>
+      </ol>
+    </div>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 640 150" role="img" aria-label="Fluxograma comparando tolerância e alergia">
+      <rect width="640" height="150" fill="#f7f3fc" rx="10"/>
+      <rect x="20" y="55" width="110" height="40" rx="8" fill="#8a63c4"/>
+      <text x="75" y="80" font-size="13" fill="#fff" text-anchor="middle">Antígeno</text>
+      <path d="M130 75 L190 40" stroke="#573684" stroke-width="2"/>
+      <path d="M130 75 L190 110" stroke="#573684" stroke-width="2"/>
+      <rect x="190" y="20" width="170" height="40" rx="8" fill="#ddd0f1" stroke="#6f4aa8"/>
+      <text x="275" y="45" font-size="12" fill="#3f2762" text-anchor="middle">Barreira íntegra · células M</text>
+      <rect x="190" y="90" width="170" height="40" rx="8" fill="#ddd0f1" stroke="#6f4aa8"/>
+      <text x="275" y="115" font-size="12" fill="#3f2762" text-anchor="middle">Barreira permeável · paracelular</text>
+      <path d="M360 40 L400 40" stroke="#573684" stroke-width="2"/>
+      <path d="M360 110 L400 110" stroke="#573684" stroke-width="2"/>
+      <rect x="400" y="20" width="220" height="40" rx="8" fill="#6f4aa8"/>
+      <text x="510" y="45" font-size="12" fill="#fff" text-anchor="middle">T reg · IL-10 / TGF-β → tolerância</text>
+      <rect x="400" y="90" width="220" height="40" rx="8" fill="#3f2762"/>
+      <text x="510" y="115" font-size="12" fill="#fff" text-anchor="middle">IL-33 · OX40L · TH2 → alergia</text>
+    </svg>
+    <figcaption>Resumo visual dos dois desfechos possíveis.</figcaption>
+  </figure>
+
+  <div class="box ex">
+    <strong class="t">Exemplo citado: glúten</strong>
+    A professora usa o glúten como exemplo: todos têm fragmentos de glúten não digeridos, pois ele é indigerível para todos. Se as junções apertadas se abrem, esses fragmentos podem passar, ser captados por células dendríticas e iniciar uma reação, gerando reatividade, sensibilidade e possível alergia futura.
+  </div>
+
+  <div class="box">
+    <strong class="t">Pequenas moléculas</strong>
+    Água e eletrólitos (moléculas muito pequenas) atravessam a via paracelular mesmo com a barreira intacta. O problema surge quando a barreira se afrouxa e <em>macromoléculas</em> também passam.
+  </div>
+
+  <div class="box att">
+    <strong class="t">Relação com citocinas e genética</strong>
+    Pessoas com níveis reduzidos de TGF-beta e IL-10 tendem a apresentar um processo mais alérgico. Alterações em genes ligados a essas citocinas (como a IL-10) foram associadas a maior predisposição.
+  </div>
+</section>
+
+<section id="gatilhos">
+  <h2>6. O que torna a barreira permeável</h2>
+  <p>Segundo a aula, gatilhos de estilo de vida causam inflamação intestinal e disbiose, que por sua vez aumentam a permeabilidade intestinal:</p>
+  <ul>
+    <li>Estresse</li>
+    <li>Exposição a toxinas</li>
+    <li>Alimentos</li>
+    <li>Patógenos e infecções</li>
+    <li>Drogas (medicamentos)</li>
+  </ul>
+  <ol class="steps">
+    <li>Gatilhos de estilo de vida →</li>
+    <li>Inflamação e disbiose intestinal →</li>
+    <li>Afastamento entre enterócitos (maior permeabilidade) →</li>
+    <li>Passagem de antígenos alimentares pela via paracelular →</li>
+    <li>Ativação de resposta inflamatória, com células TH2.</li>
+  </ol>
+  <div class="box">
+    <strong class="t">Resumo da professora</strong>
+    Intestino íntegro: antígenos provavelmente captados por células M. Intestino desbiótico: maior permeabilidade, maior passagem de macromoléculas, perda de tolerância e possível alergia a um alimento.
+  </div>
+</section>
+
+<section id="fatores">
+  <h2>7. Fatores de risco e de proteção</h2>
+  <p>A professora comentou um artigo de 2018 (citado como da <em>Nature</em>, sobre alergia alimentar) que comparou crianças com baixas e altas taxas de eczema.</p>
+
+  <div class="cols">
+    <div class="card">
+      <h4>Associados à tolerância</h4>
+      <ul>
+        <li>Níveis elevados de vitamina D</li>
+        <li>Menor exposição a detergentes</li>
+        <li>Ambientes mais úmidos</li>
+        <li>Alto consumo de frutas e vegetais; padrão alimentar não ocidentalizado</li>
+        <li>Maior exposição a micro-organismos: famílias maiores, contato com pets, brincar na grama e na terra</li>
+        <li>Poucos antibióticos</li>
+        <li>Parto natural</li>
+      </ul>
+    </div>
+    <div class="card bad">
+      <h4>Associados à alergia</h4>
+      <ul>
+        <li>Deficiência de vitamina D</li>
+        <li>Padrão alimentar ocidentalizado</li>
+        <li>Baixa exposição a micro-organismos no início da vida</li>
+        <li>Famílias pequenas, pouco contato com pets</li>
+        <li>Diversidade alimentar limitada</li>
+      </ul>
+    </div>
+  </div>
+  <p>A professora destacou que a diversidade da microbiota do bebê se forma sobretudo até cerca dos três anos de idade.</p>
+
+  <h3>Outros fatores mencionados</h3>
+  <ul>
+    <li><strong>Predisposição genética.</strong></li>
+    <li><strong>Processamento do alimento:</strong> por exemplo, alimentos pasteurizados, como o leite.</li>
+    <li><strong>Dose da proteína alimentar:</strong> exposição muito frequente tende a favorecer sensibilização ao alimento.</li>
+    <li><strong>Monotonia dietética:</strong> comer a mesma coisa todos os dias (a dose fala da quantidade de exposição; a monotonia, da repetição).</li>
+    <li><strong>Baixo tempo de amamentação</strong> ou introdução precoce de alimentos íntegros.</li>
+    <li><strong>Deficiência materna de zinco.</strong></li>
+    <li><strong>Alimentos industrializados:</strong> presença repetitiva de certas substâncias e ingredientes.</li>
+  </ul>
+  <div class="box att">
+    <strong class="t">Aplicação prática</strong>
+    Por isso se incentiva a <strong>rotatividade alimentar</strong>: variar os alimentos para não criar sensibilização a um deles.
+  </div>
+</section>
+
+<section id="genetica">
+  <h2>8. Predisposição genética e ômicas</h2>
+  <ul>
+    <li>Foram mostrados estudos que reúnem genes e <em>loci</em> associados a alergias alimentares, obtidos por <strong>GWAS</strong> (estudos de associação ampla do genoma) e por estudos de <strong>genes candidatos</strong>, além de estudos envolvendo exposição ao ambiente.</li>
+    <li>Os genes foram agrupados em categorias funcionais: integridade da barreira da pele, fatores celulares endoteliais e vasculares, imunidade inata, imunidade adaptativa, regulação e modulação imunológica, entre outros.</li>
+    <li>Genes que aparecem em mais de um estudo (em negrito no quadro apresentado) indicam associação mais forte. A <strong>IL-10</strong> está entre eles.</li>
+    <li>Na comparação com outras condições, a alergia alimentar parece compartilhar mais genes e <em>loci</em> com <strong>dermatite atópica</strong> e <strong>asma</strong> do que com <strong>rinite alérgica</strong>.</li>
+  </ul>
+  <h3>Multiômicas</h3>
+  <p>Um estudo de 2023 destacou o uso de metabolômica, proteômica, transcriptômica, genômica, epigenômica, exposômica e microbiômica para buscar <strong>biomarcadores</strong> de alergias alimentares. O quadro apresentado trabalhou muito com indivíduos com alergia a amendoim, e identificou vários genes e <em>loci</em> envolvidos. Também foram citados um estudo de 2016 e um de 2024 sobre epigenômica/epigenética nas alergias alimentares.</p>
+  <div class="box ex">
+    <strong class="t">Perspectiva</strong>
+    Há muitos estudos em andamento; a expectativa da professora é que cada vez mais biomarcadores sejam definidos para avaliar a alergia alimentar.
+  </div>
+</section>
+
+<section id="proxima">
+  <h2>9. O que vem na próxima aula</h2>
+  <p>A continuação abordará a <strong>classificação</strong> das alergias alimentares e os <strong>sintomas associados</strong>. Os temas de diagnóstico e tratamento foram anunciados no início da aula como parte do conteúdo geral. Esta Parte 1 não detalha ainda o que caracteriza a alergia <em>não mediada pela IgE</em>.</p>
+</section>
+
+<section id="glossario">
+  <h2>10. Glossário</h2>
+  <dl>
+    <dt>Alergia alimentar</dt><dd>Reação anormal do sistema imune a um alimento, tratada na aula como parte do elemento “defesa e reparo” da matriz funcional.</dd>
+    <dt>Antígeno</dt><dd>Substância (por exemplo, proteína do alimento) reconhecida pelo sistema imune.</dd>
+    <dt>Células dendríticas</dt><dd>Células apresentadoras de antígeno; captam antígenos e os levam aos linfonodos.</dd>
+    <dt>Células M</dt><dd>Células especializadas do epitélio intestinal, associadas a linfócitos T e B, que captam antígenos e favorecem tolerância.</dd>
+    <dt>Células T regulatórias</dt><dd>Células que promovem produção de citocinas anti-inflamatórias (IL-10, TGF-beta) e tolerância.</dd>
+    <dt>Células TH2</dt><dd>Células T auxiliares de perfil inflamatório, associadas ao quadro alérgico.</dd>
+    <dt>Disbiose</dt><dd>Desequilíbrio da microbiota intestinal.</dd>
+    <dt>Enterócitos</dt><dd>Células epiteliais do intestino.</dd>
+    <dt>GWAS</dt><dd>Estudo de associação ampla do genoma.</dd>
+    <dt>IDO</dt><dd>Indoleamina 2,3-dioxigenase, produzida por células dendríticas no processo de tolerância.</dd>
+    <dt>IL-10 e TGF-beta</dt><dd>Citocinas de perfil anti-inflamatório ligadas à tolerância.</dd>
+    <dt>IL-33</dt><dd>Citocina pró-inflamatória associada ao caminho da alergia.</dd>
+    <dt>Linfonodo mesentérico</dt><dd>Local onde as células dendríticas apresentam antígenos às células T naive.</dd>
+    <dt>OX40L</dt><dd>Molécula coestimuladora expressa na célula dendrítica que favorece a diferenciação em TH2.</dd>
+    <dt>Tight junctions (junções apertadas)</dt><dd>Complexos proteicos (ocludina, claudinas, entre outros) que unem enterócitos e regulam a passagem paracelular.</dd>
+    <dt>Tolerância oral</dt><dd>Resposta normal em que o organismo tolera antígenos ingeridos.</dd>
+    <dt>Via paracelular</dt><dd>Passagem de substâncias entre uma célula e outra do epitélio.</dd>
+  </dl>
+</section>
+
+<section id="revisao">
+  <h2>11. Perguntas de revisão</h2>
+  <p>Tente responder antes de abrir a resposta.</p>
+  <details><summary>1. Em que elemento da matriz da nutrição funcional a alergia alimentar se enquadra e por que é prioridade?</summary>
+    <p>No elemento central “defesa e reparo”. É prioridade porque, se os alérgenos não forem eliminados, os demais elementos da matriz e da pirâmide ficam prejudicados.</p></details>
+  <details><summary>2. Que valor de prevalência de alergia alimentar foi citado para adultos e crianças no mundo? Por que pode estar subestimado?</summary>
+    <p>Até cerca de 10%. Pode estar subestimado por confusões de conceitos e dificuldades de identificar e interpretar o tipo de alergia.</p></details>
+  <details><summary>3. O que são células M e qual é seu papel?</summary>
+    <p>Células especializadas do epitélio intestinal, com linfócitos T e B associados; ao processar antígenos, normalmente originam tolerância oral.</p></details>
+  <details><summary>4. Descreva as etapas que levam à tolerância alimentar.</summary>
+    <p>Captação por células M → células dendríticas migram ao linfonodo mesentérico → produção de TGF-beta e IDO → T naive viram T regulatórias → IL-10 e TGF-beta (efeito anti-inflamatório).</p></details>
+  <details><summary>5. O que ocorre quando as tight junctions se degradam?</summary>
+    <p>Aumenta a permeabilidade; macromoléculas passam pela via paracelular, de forma não seletiva, contribuindo para a sensibilização alérgica.</p></details>
+  <details><summary>6. Qual o papel de IL-33, OX40L e TH2?</summary>
+    <p>A célula dendríticas expressa IL-33, que estimula OX40L; este favorece a diferenciação de T naive em TH2, de perfil inflamatório, no linfonodo mesentérico.</p></details>
+  <details><summary>7. Cite gatilhos de estilo de vida que aumentam a permeabilidade intestinal.</summary>
+    <p>Estresse, toxinas, alimentos, patógenos, drogas e infecções, que causam inflamação e disbiose.</p></details>
+  <details><summary>8. Cite fatores associados à tolerância e fatores associados à alergia segundo o artigo de 2018.</summary>
+    <p>Tolerância: vitamina D alta, dieta rica em frutas e vegetais, maior exposição a micro-organismos, poucos antibióticos, parto natural. Alergia: deficiência de vitamina D, dieta ocidentalizada, baixa exposição microbiana, famílias pequenas, pouca diversidade alimentar.</p></details>
+  <details><summary>9. Por que se recomenda a rotatividade alimentar?</summary>
+    <p>Porque a exposição muito frequente à mesma proteína (dose e monotonia dietética) tende a favorecer sensibilização.</p></details>
+  <details><summary>10. Com quais condições a alergia alimentar compartilha mais genes e loci, segundo o estudo comparativo apresentado?</summary>
+    <p>Dermatite atópica e asma, mais do que rinite alérgica.</p></details>
+</section>
+
+</main>
+
+<footer>
+  Material de estudo elaborado a partir da transcrição da Aula 06.1 · Formação em Nutrição Funcional 3.0.<br>
+  Conteúdo educacional; não substitui avaliação clínica individualizada.
+</footer>
+
+</body>
+</html>
