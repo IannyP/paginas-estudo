@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova Terra - o que é? · Desperte - Dani Sabino</title>
+<style>
+:root{
+  --lilas-50:#f7f3fc;
+  --lilas-100:#efe6f9;
+  --lilas-200:#dfcdf3;
+  --lilas-300:#c9abe8;
+  --lilas-400:#b088da;
+  --lilas-500:#9366c4;
+  --lilas-600:#7649a8;
+  --lilas-700:#5c3786;
+  --lilas-800:#442763;
+  --texto:#2b2336;
+  --suave:#6b607a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.7;
+  color:var(--texto);
+  background:var(--lilas-50);
+  font-size:17px;
+}
+header.topo{
+  background:linear-gradient(135deg,var(--lilas-700),var(--lilas-500));
+  color:#fff;
+  padding:56px 24px 48px;
+  text-align:center;
+}
+header.topo .curso{
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  font-size:.85rem;
+  opacity:.85;
+  margin:0 0 10px;
+}
+header.topo h1{
+  margin:0 0 12px;
+  font-size:2.4rem;
+  line-height:1.2;
+}
+header.topo p.sub{margin:0 auto;max-width:640px;opacity:.92}
+.meta{
+  display:inline-block;
+  margin-top:18px;
+  background:rgba(255,255,255,.16);
+  border-radius:999px;
+  padding:6px 18px;
+  font-size:.88rem;
+}
+.container{
+  max-width:880px;
+  margin:0 auto;
+  padding:32px 22px 64px;
+}
+nav.indice{
+  background:#fff;
+  border:1px solid var(--lilas-200);
+  border-radius:14px;
+  padding:20px 26px;
+  margin-bottom:34px;
+}
+nav.indice h2{margin:0 0 8px;font-size:1.1rem;color:var(--lilas-700)}
+nav.indice ol{margin:0;padding-left:22px;columns:2;column-gap:32px}
+nav.indice a{color:var(--lilas-600);text-decoration:none}
+nav.indice a:hover{text-decoration:underline}
+section{
+  background:#fff;
+  border:1px solid var(--lilas-200);
+  border-radius:14px;
+  padding:26px 30px;
+  margin-bottom:28px;
+}
+h2{
+  color:var(--lilas-700);
+  font-size:1.55rem;
+  margin:0 0 14px;
+  padding-bottom:8px;
+  border-bottom:3px solid var(--lilas-200);
+}
+h3{color:var(--lilas-600);font-size:1.15rem;margin:22px 0 8px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:24px}
+li{margin-bottom:6px}
+.destaque{
+  background:var(--lilas-100);
+  border-left:6px solid var(--lilas-500);
+  border-radius:10px;
+  padding:14px 18px;
+  margin:18px 0;
+}
+.destaque strong.rot{
+  display:block;
+  color:var(--lilas-700);
+  text-transform:uppercase;
+  font-size:.78rem;
+  letter-spacing:.1em;
+  margin-bottom:4px;
+}
+.nota{
+  background:#fff8e8;
+  border-left:6px solid #d9a93c;
+  border-radius:10px;
+  padding:14px 18px;
+  margin:18px 0;
+  font-size:.95rem;
+}
+.nota strong.rot{
+  display:block;
+  color:#8a6411;
+  text-transform:uppercase;
+  font-size:.78rem;
+  letter-spacing:.1em;
+  margin-bottom:4px;
+}
+.exemplo{
+  background:var(--lilas-50);
+  border:1px dashed var(--lilas-400);
+  border-radius:10px;
+  padding:14px 18px;
+  margin:18px 0;
+}
+.exemplo strong.rot{
+  display:block;
+  color:var(--lilas-600);
+  text-transform:uppercase;
+  font-size:.78rem;
+  letter-spacing:.1em;
+  margin-bottom:4px;
+}
+.passos{counter-reset:p;list-style:none;padding:0}
+.passos li{
+  counter-increment:p;
+  position:relative;
+  padding:10px 14px 10px 54px;
+  background:var(--lilas-50);
+  border:1px solid var(--lilas-200);
+  border-radius:10px;
+  margin-bottom:10px;
+}
+.passos li::before{
+  content:counter(p);
+  position:absolute;
+  left:12px;top:50%;
+  transform:translateY(-50%);
+  width:30px;height:30px;
+  background:var(--lilas-500);
+  color:#fff;
+  border-radius:50%;
+  text-align:center;
+  line-height:30px;
+  font-weight:700;
+}
+.linha-tempo{
+  display:flex;
+  gap:0;
+  margin:20px 0;
+  flex-wrap:wrap;
+}
+.linha-tempo div{
+  flex:1 1 160px;
+  padding:14px 12px;
+  text-align:center;
+  color:#fff;
+  font-size:.92rem;
+}
+.linha-tempo div b{display:block;font-size:1.3rem}
+.lt1{background:var(--lilas-400)}
+.lt2{background:var(--lilas-500)}
+.lt3{background:var(--lilas-600)}
+.lt4{background:var(--lilas-700)}
+figure{margin:20px 0;text-align:center}
+figure svg{max-width:100%;height:auto}
+figcaption{font-size:.88rem;color:var(--suave);margin-top:6px}
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin:16px 0;
+  font-size:.96rem;
+}
+th,td{border:1px solid var(--lilas-200);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:var(--lilas-100);color:var(--lilas-800)}
+dl.gloss dt{
+  font-weight:700;
+  color:var(--lilas-700);
+  margin-top:14px;
+}
+dl.gloss dd{margin:2px 0 0 0;padding-left:14px;border-left:3px solid var(--lilas-200)}
+details{
+  background:var(--lilas-50);
+  border:1px solid var(--lilas-200);
+  border-radius:10px;
+  padding:10px 16px;
+  margin-bottom:10px;
+}
+details summary{cursor:pointer;font-weight:600;color:var(--lilas-700)}
+details p{margin:10px 0 0}
+footer{
+  text-align:center;
+  color:var(--suave);
+  font-size:.85rem;
+  padding:0 22px 40px;
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  header.topo h1{font-size:1.8rem}
+  nav.indice ol{columns:1}
+  section{padding:20px 18px}
+}
+@media print{
+  body{background:#fff;font-size:11.5pt}
+  header.topo{background:#fff;color:#000;border-bottom:3px solid var(--lilas-500);padding:20px}
+  header.topo .meta{background:none;border:1px solid #999;color:#000}
+  section,nav.indice{border:1px solid #bbb;break-inside:avoid-page}
+  .destaque,.nota,.exemplo,figure,table,.passos li{break-inside:avoid}
+  .linha-tempo div{color:#000;background:var(--lilas-100)!important;border:1px solid #999}
+  details{display:block}
+  details>*{display:block}
+  a{color:#000;text-decoration:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <p class="curso">Desperte · Dani Sabino · Aula 01</p>
+  <h1>Nova Terra - o que é?</h1>
+  <p class="sub">Material de estudo baseado na transcrição da aula: o que a professora entende por "Nova Terra", seus ciclos, símbolos e o que muda para quem está despertando.</p>
+  <span class="meta">Vídeo de 29 min 32 s · Material de estudo</span>
+</header>
+
+<div class="container">
+
+<nav class="indice" aria-label="Índice">
+  <h2>Índice</h2>
+  <ol>
+    <li><a href="#visao">Visão geral</a></li>
+    <li><a href="#linha">De 2012 a 2030: destruição, fundação e colheita</a></li>
+    <li><a href="#frequencia">Uma nova frequência, não um novo planeta</a></li>
+    <li><a href="#retorno">O futuro é ancestral: retorno à unidade</a></li>
+    <li><a href="#como">Como entrar na Nova Terra</a></li>
+    <li><a href="#dimensoes">Dimensões como sinais de rádio</a></li>
+    <li><a href="#natureza">Sol, água e o corpo físico</a></li>
+    <li><a href="#stargates">Stargates</a></li>
+    <li><a href="#tecnologia">Tecnologia e cura</a></li>
+    <li><a href="#seres">Atlântida, Lemúria, extraterrestres e dragões</a></li>
+    <li><a href="#religiao">Religião e religação</a></li>
+    <li><a href="#fechamento">Mensagem final</a></li>
+    <li><a href="#glossario">Glossário</a></li>
+    <li><a href="#revisao">Perguntas de revisão</a></li>
+  </ol>
+</nav>
+
+<section id="visao">
+  <h2>1. Visão geral</h2>
+  <p>Nesta aula, a professora Dani Sabino apresenta a proposta da <strong>Nova Terra</strong> e diz que a intenção é "falar com a sua alma" e dar-lhe boas-vindas a uma Terra que está terminando a sua <em>fundação</em>, com um pico de mudanças até 2030.</p>
+  <p>Ela retoma o que foi trabalhado nas primeiras aulas (deixar ir a ideia de que somos apenas seres materiais, definidos pelos pais, pelo passado, por crenças limitantes e emoções) e afirma que esse processo prepara o entendimento da Nova Terra.</p>
+
+  <div class="destaque">
+    <strong class="rot">Conceito-chave</strong>
+    Segundo a aula, a Nova Terra <b>não é um lugar fisicamente muito diferente</b>: o que muda é a <b>frequência</b>, com prevalência de sistemas baseados na verdade e na unidade, e não na separação.
+  </div>
+
+  <div class="nota">
+    <strong class="rot">Sobre este material</strong>
+    Este é um resumo didático do que foi dito na aula. As afirmações (profecias, Stargates, dragões, ativação do DNA etc.) são crenças e interpretações da professora, apresentadas por ela como o que "entende" ou "sente". Não são fatos científicos comprovados, e a própria professora diz em alguns pontos que não tem certeza ou não pode testar a veracidade.
+  </div>
+</section>
+
+<section id="linha">
+  <h2>2. De 2012 a 2030: destruição, fundação e colheita</h2>
+
+  <h3>Passo a passo da linha do tempo</h3>
+  <ol class="passos">
+    <li><b>2012</b>: a "profecia" de que o mundo acabaria. Segundo a professora, era uma profecia dos maias, mal compreendida porque as pessoas interpretam o que não é material como se fosse material. Para ela, não era o fim do mundo tridimensional, e sim o fim do mundo "na frequência como o conhecíamos". Uma nova frequência começou a entrar.</li>
+    <li><b>2012 a 2026</b>: período de "reforma" da Terra, em que o que não precisava mais ficar vai embora. Ela cita diversos conflitos mundiais e, provavelmente, também na vida pessoal de cada um.</li>
+    <li><b>2026</b>: início da fundação. É como preparar a terra para plantar as sementes.</li>
+    <li><b>2026 a 2030</b>: período de fundação e semeadura, com pico de reforma até 2030.</li>
+    <li><b>Depois de 2030</b>: a professora diz que é quando se sente a mudança "assentar" e quando se colhe principalmente.</li>
+  </ol>
+
+  <figure>
+    <div class="linha-tempo" role="img" aria-label="Linha do tempo: 2012, 2012 a 2026, 2026 a 2030, depois de 2030">
+      <div class="lt1"><b>2012</b>Nova frequência começa a entrar</div>
+      <div class="lt2"><b>2012–2026</b>Reforma: o velho vai embora</div>
+      <div class="lt3"><b>2026–2030</b>Fundação e semeadura</div>
+      <div class="lt4"><b>2030 em diante</b>Assentamento e colheita</div>
+    </div>
+    <figcaption>Esquema da linha do tempo descrita na aula.</figcaption>
+  </figure>
+
+  <h3>A parábola do semeador</h3>
+  <p>A professora usa a parábola do semeador como metáfora: quem tem uma boa terra colhe de 30 a 100 vezes o que plantou. Quanto melhor a fundação, mais as sementes frutificam.</p>
+
+  <div class="destaque">
+    <strong class="rot">Conceito-chave</strong>
+    "Não se coloca vinho novo em odres velhos": para o novo surgir, o velho precisa ir. A destruição gradual de 2012 a 2026 é vista como preparação para o novo.
+  </div>
+
+  <div class="exemplo">
+    <strong class="rot">Como aplicar a metáfora</strong>
+    Dedicar-se à mudança de frequência e ao próprio despertar, alinhando <em>corpo (matéria) à essência</em>, <em>personalidade à essência</em> e <em>trabalho à missão</em>. Segundo a professora, o resultado é colher bem mais do que se plantou, o que ela chama de abundância.
+  </div>
+
+  <h3>Os ciclos</h3>
+  <p>A professora menciona o calendário galáctico e ciclos de 13 anos (e de 52 anos, descrito como o principal ciclo de reforma, na Terra e na vida pessoal). Ela diz que estamos entrando em um novo ciclo de 13 anos, no qual a Nova Terra está sendo formada.</p>
+</section>
+
+<section id="frequencia">
+  <h2>3. Uma nova frequência, não um novo planeta</h2>
+  <p>A professora afirma que a Terra em si não ficará tão diferente fisicamente, embora haja muita implementação tecnológica, principalmente voltada para a cura. O que muda é a frequência.</p>
+
+  <h3>Já vivemos em frequências diferentes</h3>
+  <p>Para explicar, ela dá exemplos de pessoas que vivem em realidades muito distintas:</p>
+  <ul>
+    <li>quem nasceu herdeiro de uma família real não compreende a vida de uma pessoa comum;</li>
+    <li>nós, por outro lado, não conhecemos a vida de quem vive em condições sub-humanas, passa fome ou necessidades fisiológicas, está encarcerado ou hospitalizado.</li>
+  </ul>
+  <p>Ou seja, já convivemos com realidades diferentes. O que acontece agora, segundo ela, é a recuperação da Terra como um todo, para que prevaleça uma frequência de sistemas baseados na <b>verdade</b> e na <b>unidade</b>, não mais na separação.</p>
+
+  <div class="destaque">
+    <strong class="rot">Conceito-chave: o número 3</strong>
+    Pela Cabala, o número 3 (associado por ela ao Espírito Santo) intervém entre as polaridades 1 e 2, criando equilíbrio. Onde há duas opiniões diferentes, é preciso uma terceira parte que traga harmonia e paz à dualidade.
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 420 200" width="420" role="img" aria-label="Esquema: dois polos opostos com o número 3 equilibrando no centro">
+      <rect x="0" y="0" width="420" height="200" rx="14" fill="#f7f3fc"/>
+      <circle cx="70" cy="140" r="38" fill="#b088da"/>
+      <circle cx="350" cy="140" r="38" fill="#b088da"/>
+      <circle cx="210" cy="50" r="38" fill="#5c3786"/>
+      <text x="70" y="148" text-anchor="middle" font-size="26" fill="#fff" font-family="Arial">1</text>
+      <text x="350" y="148" text-anchor="middle" font-size="26" fill="#fff" font-family="Arial">2</text>
+      <text x="210" y="59" text-anchor="middle" font-size="26" fill="#fff" font-family="Arial">3</text>
+      <line x1="108" y1="140" x2="312" y2="140" stroke="#9366c4" stroke-width="3" stroke-dasharray="6 5"/>
+      <line x1="195" y1="86" x2="95" y2="112" stroke="#9366c4" stroke-width="3"/>
+      <line x1="225" y1="86" x2="325" y2="112" stroke="#9366c4" stroke-width="3"/>
+      <text x="210" y="165" text-anchor="middle" font-size="13" fill="#442763" font-family="Arial">polaridades / dualidade</text>
+      <text x="210" y="100" text-anchor="middle" font-size="13" fill="#442763" font-family="Arial">equilíbrio</text>
+    </svg>
+    <figcaption>O terceiro elemento equilibra a dualidade (esquema simples).</figcaption>
+  </figure>
+</section>
+
+<section id="retorno">
+  <h2>4. O futuro é ancestral: retorno à unidade</h2>
+  <p>A professora diz que a Nova Terra é um retorno à <b>ideia original da Terra</b>: um lugar onde a unidade prevalecia. Ela cita a frase "o futuro é ancestral" (sem saber a autoria) e afirma que nunca houve necessidade de religiões, pois "religião" vem de <em>religar</em>.</p>
+
+  <h3>Iniciação = lembrança</h3>
+  <p>Ela explica que as iniciações, feitas principalmente no Egito, eram a lembrança de quem você é, ou seja, o despertar. Menciona que existem teorias de que Jesus esteve no Egito como iniciado antes de pregar. Para ela, quem faz o curso é um iniciado, ainda que os termos não tenham sido usados.</p>
+
+  <div class="exemplo">
+    <strong class="rot">A "manobra" do curso</strong>
+    A professora diz que conduziu o aluno por um caminho diferente do que ele imaginava. Quem busca a matéria (abundância, relacionamentos, autoestima, liderança, magnetismo) pelo caminho da matéria fica frustrado e dominado por ela. Segundo ela, é preciso buscar o que dá vida à matéria: o campo energético e a transformação do campo espiritual e vibracional.
+  </div>
+
+  <h3>Leitura de Adão e Eva</h3>
+  <ul>
+    <li>Não nascemos em pecado, mas em <b>esquecimento</b>.</li>
+    <li>A maçã representa o <b>coração</b>; a mordida é tirar um pedaço do coração, o que gera a separação e o esquecimento.</li>
+    <li>A serpente não foi quem traiu, e sim quem mostrava o caminho de volta pelo coração (associada à energia <b>Kundalini</b>).</li>
+    <li>"O caminho de saída é o caminho de entrada": o Éden é um estado de consciência (unidade), do qual saímos e ao qual retornamos.</li>
+  </ul>
+
+  <div class="destaque">
+    <strong class="rot">Conceito-chave</strong>
+    A volta ao Éden é um <b>estado de consciência</b>, e o caminho é o <b>coração</b> e o <b>espírito</b>, não um lugar físico.
+  </div>
+
+  <h3>Frequências do calendário galáctico</h3>
+  <table>
+    <tr><th>Antes</th><th>Agora</th></tr>
+    <tr><td>Frequência "12 por 30"</td><td>Frequência "13 por 20", descrita como a frequência do amor</td></tr>
+    <tr><td>Medo, escassez, estado de sobrevivência</td><td>Harmonia, justiça, dignidade, devoção, estado de amor</td></tr>
+  </table>
+  <p>(A professora cita ainda "mate" como algo já visto em aulas anteriores; o termo não é explicado nesta aula.)</p>
+</section>
+
+<section id="como">
+  <h2>5. Como entrar na Nova Terra</h2>
+  <p>Segundo a aula, a resposta é: <b>despertar, elevando a consciência</b>, o que ela associa à subida da Kundalini. Isso é, segundo ela, tudo o que se faz no curso Desperte.</p>
+
+  <ol class="passos">
+    <li>Abandonar o que não é seu: crenças limitantes, vícios, memórias de ancestrais e antepassados, tudo o que é matéria em excesso.</li>
+    <li>Domar o "fogo da matéria" com o "fogo do espírito".</li>
+    <li>Abandonar o medo, a escassez e o estado de sobrevivência, indo para um estado de amor.</li>
+    <li>Buscar a unidade, objetivo da elevação de consciência.</li>
+  </ol>
+
+  <div class="destaque">
+    <strong class="rot">Por que "agora"?</strong>
+    A professora diz que viemos à Terra para elevar a consciência, mas, como a Terra entrou numa frequência de medo e num ciclo de reencarnação, revivemos várias vidas por não conseguir elevá-la. Para ela, agora a Terra volta a ser propícia a essa elevação.
+  </div>
+</section>
+
+<section id="dimensoes">
+  <h2>6. Dimensões como sinais de rádio</h2>
+  <p>À pergunta "é uma nova dimensão?", a professora responde com o que ela entende, ressalvando que ninguém está vivendo a Nova Terra ainda e, portanto, ninguém sabe ao certo.</p>
+
+  <ul>
+    <li>Existem muitas dimensões além da quinta.</li>
+    <li>As dimensões são como <b>sinais de rádio</b>: existem ao mesmo tempo e no mesmo lugar, mesmo que o seu "rádio" não as capte.</li>
+    <li>A 5ª e a 7ª dimensões já existem aqui; nossos olhos é que não as veem do mesmo jeito.</li>
+    <li>Não é que passaremos a ver outra dimensão: perceberemos a <b>conexão entre elas</b>.</li>
+  </ul>
+
+  <figure>
+    <svg viewBox="0 0 460 190" width="460" role="img" aria-label="Esquema de dimensões como estações de rádio sobrepostas">
+      <rect width="460" height="190" rx="14" fill="#f7f3fc"/>
+      <rect x="30" y="25" width="400" height="26" rx="13" fill="#dfcdf3"/>
+      <rect x="30" y="62" width="400" height="26" rx="13" fill="#c9abe8"/>
+      <rect x="30" y="99" width="400" height="26" rx="13" fill="#b088da"/>
+      <text x="230" y="43" text-anchor="middle" font-size="13" fill="#442763" font-family="Arial">7ª dimensão (já existe aqui)</text>
+      <text x="230" y="80" text-anchor="middle" font-size="13" fill="#442763" font-family="Arial">5ª dimensão (já existe aqui)</text>
+      <text x="230" y="117" text-anchor="middle" font-size="13" fill="#fff" font-family="Arial">3ª dimensão (a que percebemos)</text>
+      <text x="230" y="158" text-anchor="middle" font-size="13" fill="#5c3786" font-family="Arial">Coexistem no mesmo lugar, como estações de rádio</text>
+    </svg>
+    <figcaption>Analogia do rádio: várias "estações" no mesmo espaço.</figcaption>
+  </figure>
+
+  <div class="exemplo">
+    <strong class="rot">A peça de teatro</strong>
+    Você vive a peça, mas tem consciência de que não é o ator daquele papel: lembra que "está humano, mas não é humano". Segundo a professora, a comunicação com a 5ª dimensão já aparece em símbolos e sincronicidades, e isso tende a aumentar.
+  </div>
+
+  <h3>Ativação do DNA</h3>
+  <p>A professora diz que muitas pessoas estão aumentando o acesso por causa da ativação do DNA, o despertar das "12 fitas", que permitiria o contato com dimensões superiores, algo que, segundo ela, os ancestrais faziam. O acesso se dá pelo <b>coração</b> e pela <b>intuição</b>.</p>
+  <div class="nota">
+    <strong class="rot">Atenção</strong>
+    A ideia de "12 fitas de DNA" é uma crença esotérica apresentada na aula; não é um conceito reconhecido pela genética.
+  </div>
+</section>
+
+<section id="natureza">
+  <h2>7. Sol, água e o corpo físico</h2>
+  <p>Segundo a professora, a ativação conta com a ajuda da natureza, principalmente do <b>sol</b> e da <b>água</b>.</p>
+  <ul>
+    <li><b>Sol:</b> há aumento da incidência de luz solar, e por isso o corpo estaria sentindo muito. Para ela, o sol ajuda o corpo a fazer "downloads", ativando moléculas e o DNA.</li>
+    <li><b>Água:</b> serve para limpar e mostra o movimento da camada interna da Terra. Ela relaciona isso a terremotos e muita chuva e à Arca de Noé (o "dilúvio" como abandono do que não serve, não de forma literal).</li>
+    <li><b>Lua:</b> a professora diz que a água guarda memórias e ressoa com elas por frequência, e que a Lua mexe com as águas. Cita teorias de que a Lua teria sido implantada para desestruturar a Terra, mas diz que não sabe exatamente.</li>
+  </ul>
+
+  <div class="destaque">
+    <strong class="rot">Cuidado com o corpo</strong>
+    A professora afirma que o corpo físico sentirá esse processo e por isso é importante aplicar o conteúdo sobre o corpo, a <b>desinflamação</b> e a proteção do <b>sistema nervoso</b>, para sustentar a nova frequência.
+  </div>
+
+  <div class="nota">
+    <strong class="rot">Saúde</strong>
+    Sintomas físicos persistentes devem ser avaliados por profissional de saúde; a aula não substitui acompanhamento médico.
+  </div>
+</section>
+
+<section id="stargates">
+  <h2>8. Stargates</h2>
+  <p>A professora diz que acredita haver <b>12 Stargates</b> (portais estelares) na Terra, espalhados pelo mundo, principalmente no Egito, em sistemas alinhados às estrelas.</p>
+  <ul>
+    <li>Segundo ela, as construções antigas, como as pirâmides, não eram aleatórias: apontavam para estrelas para lembrar quem somos, como pontos de conexão com o divino.</li>
+    <li>Os portais estariam em locais que ativam cristais sob a Terra, que controlariam frequência, água e energia.</li>
+    <li>Quem tem acesso aos portais teria acesso a tecnologias, à frequência da Terra e ao nível de consciência.</li>
+    <li>A recuperação da Terra passaria pela recuperação dos Stargates. Ela relaciona isso a guerras em certos locais e cita, como exemplo, a guerra do Irã (que ocorria durante a gravação), por supostamente haver ali um Stargate.</li>
+    <li>Em meditação, é possível ir a esses portais, enviar a própria energia e receber a de lá.</li>
+    <li>Pela Cabala (Árvore da Vida), existiriam também Stargates <b>dentro de nós</b>, destravados com a ativação das 12 fitas de DNA.</li>
+  </ul>
+  <div class="nota">
+    <strong class="rot">Atenção</strong>
+    Trata-se de uma interpretação pessoal e espiritual da professora; a relação entre Stargates e conflitos específicos não é um fato verificado.
+  </div>
+</section>
+
+<section id="tecnologia">
+  <h2>9. Tecnologia e cura</h2>
+  <h3>Tecnologia como aliada</h3>
+  <p>Para a professora, a tecnologia foi construída pelo sistema da "antiga terra" (medo etc.), mas nós permitimos isso para depois tomarmos posse dela e acelerarmos o despertar. Ela destaca que hoje as informações e notícias circulam como nunca, o que dificulta que documentos sejam apagados e o poder seja mantido pela ignorância do povo.</p>
+  <ul>
+    <li>A <b>inteligência artificial bem usada</b> é descrita como ajuda para despertar, conectar-se à 5ª dimensão e manifestar, funcionando como uma "parte energética do cérebro".</li>
+    <li>Ela ajudaria a trazer ideias do "plano das ideias" para a Terra: visualização de símbolos, músicas, frequências, clareza e estruturação das ideias.</li>
+    <li>A professora afirma que a tecnologia é uma das ferramentas da "vinda de Cristo de volta para a Terra" (visão que teve numa meditação).</li>
+    <li>Ressalva: a tecnologia só ajuda quem <b>não ocupa o lugar dela</b>, isto é, quem não vive como robô e foi buscar a própria essência.</li>
+  </ul>
+
+  <h3>Novas curas</h3>
+  <p>Ela prevê muitas tecnologias de cura e cita reiki e terapia de <em>sound healing</em> com cristais. Diz também que estão despertando pessoas que vieram para curar, convidadas principalmente pelos <b>pleiadianos</b>, por meio de símbolos e geometrias vistos em meditação. As meditações servem para lembrar a missão e entrar em coerência com a Terra.</p>
+
+  <div class="nota">
+    <strong class="rot">Atenção</strong>
+    Práticas como reiki e sound healing são complementares e não substituem tratamento médico.
+  </div>
+</section>
+
+<section id="seres">
+  <h2>10. Atlântida, Lemúria, extraterrestres e dragões</h2>
+  <p>A professora afirma que não tem opinião "literal" definitiva sobre alguns desses temas e expõe o que vê e sente.</p>
+
+  <table>
+    <tr><th>Tema</th><th>O que a professora diz</th></tr>
+    <tr>
+      <td>Cidades submersas (Atlântida e Lemúria)</td>
+      <td>Para ela, não estiveram no plano tridimensional (por isso quem as procura "não acha"), mas sempre estiveram em outra dimensão. As consciências estavam adormecidas e voltam agora, com o aumento da frequência, e seu trabalho em dimensões mais elevadas é cuidar de nós.</td>
+    </tr>
+    <tr>
+      <td>Extraterrestres</td>
+      <td>Seriam seres de consciência mais elevada que sempre estiveram entre nós para ajudar na elevação da consciência. A diferença é que a presença deles ficará mais clara por causa da nova frequência. Ela menciona o "ano do cavalo" como aceleração.</td>
+    </tr>
+    <tr>
+      <td>Dragões</td>
+      <td>Ela diz não saber se existiram fisicamente (comenta uma notícia sobre um "fóssil de dragão" cuja veracidade não pôde testar). Entende-os como seres protetores da Terra em dimensão superior, como um "plasma" que guarda memória, e associa as libélulas (<em>dragonflies</em>) à forma tridimensional deles. Observa que dragões aparecem em oráculos e calendários de várias culturas com descrição parecida. Diz que todos podem evocar seu dragão protetor.</td>
+    </tr>
+  </table>
+
+  <div class="nota">
+    <strong class="rot">Atenção</strong>
+    São visões espirituais pessoais. A professora deixa o tema "em aberto" quanto à existência física dos dragões.
+  </div>
+</section>
+
+<section id="religiao">
+  <h2>11. Religião e religação</h2>
+  <p>A professora diz que agora é o momento de lembrar que <b>você é a religião</b>, isto é, que você faz a religação, com a Kundalini, o despertar e o domínio da matéria pela essência e pelo espírito.</p>
+
+  <ul>
+    <li>A religião continua tendo seu lugar, pois há diferentes níveis de consciência na Terra.</li>
+    <li>Ela cita Jesus: "os médicos são para os doentes e não para os que têm saúde". Quem já sabe se religar ao divino dentro de si "passou de nível" e não precisa da religião, o que não a torna desnecessária para outros.</li>
+    <li>É uma <b>escada</b>: cada pessoa está em um momento, e, na visão dela, mais gente subirá para a religação individual do que antes.</li>
+  </ul>
+
+  <div class="destaque">
+    <strong class="rot">Conceito-chave</strong>
+    Religião vem de <em>religar</em>. A proposta é que cada pessoa desenvolva a própria religação com o divino, sem desvalorizar o caminho de quem ainda precisa da religião.
+  </div>
+</section>
+
+<section id="fechamento">
+  <h2>12. Mensagem final</h2>
+  <ul>
+    <li>A mudança não será "abrir o olho um dia e estar lá": a frequência já está mudando, com muita transformação até 2030 e o "assentamento" depois.</li>
+    <li>Já se vivem "pequenos milagres" e convites.</li>
+    <li>Ela convida à coragem de <b>limpar carmas</b> e o passado, o que não é para ficar.</li>
+    <li>Ela diz que este é um momento ideal para quem deseja ter filhos, para "trazer essas vidas puras à Terra" (opinião pessoal; decisões sobre filhos são individuais).</li>
+    <li>A Terra seria um lugar lindo e seguro, que leva de volta à unidade e eleva a consciência, "para a gente se divertir" e lembrar o quanto é amado.</li>
+  </ul>
+</section>
+
+<section id="glossario">
+  <h2>Glossário</h2>
+  <dl class="gloss">
+    <dt>Nova Terra</dt>
+    <dd>Na aula, a Terra em nova frequência (unidade, verdade, amor), vista como retorno à ideia original da Terra; não é um planeta diferente.</dd>
+    <dt>Frequência</dt>
+    <dd>Termo usado para o "nível" vibracional ou de consciência em que as realidades e sistemas operam.</dd>
+    <dt>Calendário galáctico</dt>
+    <dd>Sistema de ciclos citado pela professora (ciclos de 13 e de 52 anos; frequências "12 por 30" e "13 por 20").</dd>
+    <dt>Parábola do semeador</dt>
+    <dd>Metáfora de que a boa terra (boa fundação) rende de 30 a 100 vezes o que foi plantado.</dd>
+    <dt>Iniciação</dt>
+    <dd>Lembrança de quem você é; o despertar.</dd>
+    <dt>Kundalini</dt>
+    <dd>Energia associada, na aula, à serpente e à elevação da consciência.</dd>
+    <dt>Religação</dt>
+    <dd>Sentido atribuído à palavra "religião": religar-se ao divino.</dd>
+    <dt>Éden</dt>
+    <dd>Estado de consciência de unidade, do qual se sai pela separação e ao qual se retorna pelo coração.</dd>
+    <dt>Dimensões</dt>
+    <dd>Camadas da realidade que, segundo a aula, coexistem no mesmo lugar, como sinais de rádio.</dd>
+    <dt>Ativação do DNA / 12 fitas</dt>
+    <dd>Crença esotérica de que o DNA teria "fitas" a despertar para acessar dimensões superiores.</dd>
+    <dt>Stargates</dt>
+    <dd>Portais estelares que a professora acredita existirem na Terra (12 no total) e também dentro de cada pessoa.</dd>
+    <dt>Sincronicidade</dt>
+    <dd>Coincidências significativas, citadas como sinal de contato com a 5ª dimensão.</dd>
+    <dt>Carma</dt>
+    <dd>Termo usado pela professora para o que vem do passado e precisa ser limpo.</dd>
+    <dt>Pleiadianos</dt>
+    <dd>Seres citados como guias que convidam curadores por meio de símbolos e geometrias.</dd>
+  </dl>
+</section>
+
+<section id="revisao">
+  <h2>Perguntas de revisão</h2>
+  <p>Tente responder antes de abrir a resposta.</p>
+
+  <details>
+    <summary>1. Segundo a professora, o que a "profecia de 2012" significava realmente?</summary>
+    <p>Não seria o fim do mundo tridimensional, mas o fim do mundo na frequência que conhecíamos, com uma destruição gradual para que o novo viesse.</p>
+  </details>
+  <details>
+    <summary>2. O que acontece de 2012 a 2026 e de 2026 a 2030?</summary>
+    <p>De 2012 a 2026, a "reforma": o que não precisa ficar vai embora. De 2026 a 2030, a fundação e a semeadura, com pico de reforma até 2030 e colheita depois.</p>
+  </details>
+  <details>
+    <summary>3. A Nova Terra é fisicamente muito diferente? Explique.</summary>
+    <p>Não. A Terra em si não muda tanto (embora haja mais tecnologia, sobretudo de cura); o que muda é a frequência.</p>
+  </details>
+  <details>
+    <summary>4. Qual é o papel do número 3 na aula?</summary>
+    <p>Pela Cabala, é o número que intervém entre as polaridades 1 e 2, trazendo equilíbrio, harmonia e paz à dualidade.</p>
+  </details>
+  <details>
+    <summary>5. Como a professora interpreta a maçã e a serpente?</summary>
+    <p>A maçã representa o coração; a mordida, a separação e o esquecimento (não o pecado). A serpente mostra o caminho de volta pelo coração, associada à Kundalini.</p>
+  </details>
+  <details>
+    <summary>6. O que é preciso fazer para entrar na Nova Terra?</summary>
+    <p>Despertar, elevando a consciência: abandonar crenças limitantes, vícios e memórias herdadas, domar o fogo da matéria com o fogo do espírito e passar do medo e da escassez para o amor.</p>
+  </details>
+  <details>
+    <summary>7. O que a analogia do rádio explica sobre as dimensões?</summary>
+    <p>Que as dimensões já coexistem no mesmo lugar, e o que muda é a nossa capacidade de captá-las, principalmente pelo coração e pela intuição.</p>
+  </details>
+  <details>
+    <summary>8. Qual a relação entre sol, água e o corpo físico?</summary>
+    <p>Segundo a professora, sol e água ajudam a ativar o DNA e a limpar; o corpo sente esse processo, por isso é importante cuidar da desinflamação e do sistema nervoso.</p>
+  </details>
+  <details>
+    <summary>9. Qual é a visão da professora sobre a tecnologia e a inteligência artificial?</summary>
+    <p>São ferramentas que aceleram o despertar e ajudam a trazer ideias para a Terra, mas só ajudam quem não ocupa o lugar delas, ou seja, quem buscou a própria essência.</p>
+  </details>
+  <details>
+    <summary>10. Como ela vê a religião na Nova Terra?</summary>
+    <p>Religião é religação. Ela continua tendo lugar para quem está em outros níveis de consciência, como uma escada, mas cada pessoa pode desenvolver sua religação individual.</p>
+  </details>
+  <details>
+    <summary>11. Quais afirmações da aula a própria professora apresenta como incertas?</summary>
+    <p>Por exemplo: se a Lua foi implantada, se os dragões existiram fisicamente e voltarão no plano tridimensional, e a veracidade da notícia do "fóssil de dragão". Ela também diz que ninguém está vivendo a Nova Terra ainda e, portanto, ninguém sabe ao certo.</p>
+  </details>
+</section>
+
+</div>
+
+<footer>
+  Material de estudo elaborado a partir da transcrição da aula "01 - Nova Terra - o que é?" do curso Desperte, de Dani Sabino. As ideias refletem as crenças e interpretações apresentadas na aula.
+</footer>
+
+</body>
+</html>
