@@ -10,6 +10,9 @@
   const $ = (s, r = document) => r.querySelector(s);
   const el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a)) { if (n === 'on') for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (n === 'style') e.style.cssText = v; else e.setAttribute(n, v); } k.flat().forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c)); }); return e; };
   const store = { get: (k) => new Promise(r => { try { chrome.storage.local.get(k, o => r(o[k])); } catch (e) { r(undefined); } }), set: (k, v) => { try { chrome.storage.local.set({ [k]: v }); } catch (e) {} } };
+  const getKey = async () => { let k = await store.get('akey'); if (k) return k; try { k = localStorage.getItem('bibyt-akey'); } catch (e) {} if (k) { store.set('akey', k); return k; } return ''; };
+  const setKey = v => { store.set('akey', v); try { localStorage.setItem('bibyt-akey', v); } catch (e) {} };
+  const delKey = () => { store.set('akey', ''); try { localStorage.removeItem('bibyt-akey'); } catch (e) {} };
   const vid = () => J ? J.id : (new URLSearchParams(location.search).get('v') || '');
   const tf = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
   const ICS = { book: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/>', folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', paste: '<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V4h6v1M9 11h6M9 15h6"/>', key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>', vol: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>', pause: '<path d="M8 5v14M16 5v14"/>', play: '<path d="M7 4l13 8-13 8z"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="1.5"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>', timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>', turtle: '<path d="M3 15c1-6 12-8 15-2l3 2z"/><path d="M7 19h2M15 19h2"/>', cloud: '<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5 4.3 4.3 0 0 1 17 18z"/>', prev: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', swap: '<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>', win: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>' };
@@ -134,7 +137,7 @@
 #bibyt .h span{flex:0 0 auto!important;margin-right:2px}#bibyt .h span small{display:none}
 #bibyt .h span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bibyt button{cursor:pointer;border:1px solid #cfc6f3;background:#fff;color:#5b3fd1;border-radius:14px;padding:3px 10px;font:600 12px Roboto,Arial,sans-serif}
-#bibyt button.on{background:#7c5cff;color:#fff;border-color:#7c5cff}
+#bibyt button.on,#bibyt button[data-on="1"]{background:#7c5cff;color:#fff;border-color:#7c5cff}
 #bibyt .rd{flex:1;min-height:80px;overflow:auto;padding:10px 14px}
 #bibyt .rd p{margin:0 0 12px;padding:4px 6px;border-radius:8px}#bibyt .rd p.on{background:#f1ecff}
 #bibyt .ts{margin-right:6px;font-size:11px;padding:1px 7px}
@@ -281,8 +284,8 @@
     const bTr = el('button', { title: 'Traduzir esta transcrição para português com IA (usa sua chave de API, guardada só neste navegador)', on: { click: async () => {
       if (bTr.dataset.on) return;
       const og = CUES.orig; if (!og || !og.length) { toast0('Ainda não há transcrição original para traduzir.'); return; }
-      let key = await store.get('akey');
-      if (!key) { key = (prompt('Cole sua chave de API: Gemini (grátis, crie em aistudio.google.com/apikey) ou Anthropic (sk-ant-…). Ela fica salva só neste navegador.') || '').trim(); if (!key) return; store.set('akey', key); }
+      let key = await getKey();
+      if (!key) { toast0('Cadastre a chave primeiro; depois clique em traduzir de novo.'); abreKey(); return; }
       bTr.dataset.on = '1'; const lote = 70, B = []; for (let i = 0; i < og.length; i += lote) B.push(og.slice(i, i + lote));
       const out = new Array(B.length); let feitos = 0;
       const chama = async (b, n) => {
@@ -296,13 +299,41 @@
         store.set('tp2:' + atual, pt); store.set('ver:' + atual, 'pt'); toast0('Tradução pronta.'); abre2();
       } catch (e) { toast0('Não consegui traduzir: ' + (e.message || e)); setI(bTr, 'globe'); delete bTr.dataset.on; }
     } } }, ic('globe'));
-    const bKey = el('button', { title: 'Trocar ou apagar a chave da API', on: { click: async () => {
-      const atu = await store.get('akey'); const n = prompt(atu ? 'Já há uma chave salva (termina em …' + String(atu).slice(-4) + '). Cole a nova chave para trocar, ou deixe vazio e confirme para APAGAR.' : 'Cole a chave: Gemini (AIza…, grátis em aistudio.google.com/apikey) ou Anthropic (sk-ant-…).', '');
-      if (n === null) return; const v = n.trim();
-      if (!v) { store.set('akey', ''); toast0('Chave apagada.'); return; }
-      if (v.length < 20 || /\s/.test(v)) { toast0('Essa chave não parece certa.'); return; }
-      store.set('akey', v); toast0('Chave salva.');
-    } } }, ic('key'));
+    const bKey = el('button', { title: 'Chave da API (ver, trocar ou excluir)', on: { click: () => abreKey() } }, ic('key'));
+    const marcaKey = async () => { const k = await getKey(); bKey.dataset.on = k ? '1' : ''; bKey.title = k ? 'Chave da API salva (termina em ' + String(k).slice(-4) + ') — clique para ver, trocar ou excluir' : 'Chave da API: nenhuma salva — clique para cadastrar'; };
+    const abreKey = async (depois) => {
+      const atu = await getKey();
+      const ov = el('div', { style: 'position:fixed;inset:0;z-index:2147483640;background:rgba(30,20,60,.45);display:flex;align-items:center;justify-content:center' });
+      const box = el('div', { style: 'background:#fff;color:#222;border-radius:14px;padding:18px;width:min(440px,92vw);font:14px Roboto,Arial;box-shadow:0 10px 40px rgba(0,0,0,.4)' });
+      const fecha = () => ov.remove();
+      const prov = k => /^sk-ant-/.test(k) ? 'Anthropic' : 'Gemini';
+      const st = el('div', { style: 'margin-bottom:10px;font-weight:600' });
+      const campo = el('input', { type: 'password', placeholder: 'Cole a chave aqui', style: 'width:100%;box-sizing:border-box;border:1px solid #cfc8ee;border-radius:8px;padding:8px;font:13px monospace' });
+      const msg = el('div', { style: 'min-height:18px;font-size:12px;color:#b3261e;margin-top:6px' });
+      const mostra = el('button', { style: 'margin-top:8px;padding:6px 10px;border:1px solid #cfc8ee;border-radius:8px;background:#f6f3ff;cursor:pointer' });
+      const sal = el('button', { style: 'padding:7px 12px;border:0;border-radius:8px;background:#5b3fd0;color:#fff;cursor:pointer' }, 'Salvar');
+      const exc = el('button', { style: 'padding:7px 12px;border:1px solid #b3261e;border-radius:8px;background:#fff;color:#b3261e;cursor:pointer' }, 'Excluir');
+      const fch = el('button', { style: 'padding:7px 12px;border:1px solid #cfc8ee;border-radius:8px;background:#fff;cursor:pointer' }, 'Fechar');
+      let atual = atu, vis = false;
+      const pinta = () => {
+        st.textContent = atual ? 'Chave salva: ' + prov(atual) + ' (…' + String(atual).slice(-4) + ')' : 'Nenhuma chave salva.';
+        st.style.color = atual ? '#1b7a3a' : '#b3261e';
+        mostra.style.display = atual ? '' : 'none'; exc.style.display = atual ? '' : 'none';
+        mostra.textContent = vis ? 'Ocultar chave' : 'Mostrar chave';
+        campo.type = 'text'; campo.type = vis && !campo.value ? 'text' : 'password';
+        if (vis && atual) campo.value = atual; else if (!vis && campo.value === atual) campo.value = '';
+        sal.textContent = atual ? 'Salvar nova' : 'Salvar';
+      };
+      mostra.onclick = () => { vis = !vis; pinta(); };
+      sal.onclick = async () => { const v = campo.value.trim(); if (v.length < 20 || /\s/.test(v)) { msg.textContent = 'Essa chave não parece certa.'; return; } setKey(v); atual = v; vis = false; campo.value = ''; msg.style.color = '#1b7a3a'; msg.textContent = 'Chave salva.'; pinta(); marcaKey(); if (depois) { fecha(); depois(v); } };
+      exc.onclick = () => { if (!confirm('Excluir a chave salva?')) return; delKey(); atual = ''; vis = false; campo.value = ''; msg.style.color = '#1b7a3a'; msg.textContent = 'Chave excluída.'; pinta(); marcaKey(); };
+      fch.onclick = fecha; ov.addEventListener('mousedown', e => { if (e.target === ov) fecha(); });
+      box.append(el('div', { style: 'font-size:16px;font-weight:700;margin-bottom:8px' }, 'Chave da API'), st, campo, mostra, msg,
+        el('div', { style: 'font-size:12px;color:#666;margin:6px 0 10px' }, 'Gemini (grátis em aistudio.google.com/apikey) ou Anthropic (sk-ant-…). Fica salva neste navegador até você excluir.'),
+        el('div', { style: 'display:flex;gap:8px;justify-content:flex-end' }, exc, sal, fch));
+      ov.append(box); document.body.append(ov); pinta(); campo.focus();
+    };
+    marcaKey();
     const bCola = el('button', { title: 'Colar uma tradução pronta (texto com minutos, ex.: 0:00 Olá…)', on: { click: () => {
       const ta = el('textarea', { placeholder: 'Cole aqui a tradução (cada trecho começando com o minuto, ex.: 0:17 E agora…)', style: 'width:100%;height:55vh;border:1px solid #cfc8ee;border-radius:8px;padding:8px;font:13px Roboto,Arial' });
       const fecha0 = () => m.remove();
@@ -320,7 +351,7 @@
         const d = q.value.trim(); if (!d) { q.focus(); return; }
         const tit = (META.titulo || tituloAtual() || '').trim();
         const msg = 'Estou estudando a aula em vídeo "' + tit + '" (' + (video() ? tf(video().currentTime) : '') + '). Trecho da transcrição:\n\n' + trecho.slice(0, 3500) + '\n\nMinha dúvida: ' + d + '\n\nResponda em português do Brasil, de forma didática e completa: explique o conceito passo a passo, com todos os mecanismos envolvidos (bioquímicos/fisiológicos, quando for o caso) e dê exemplos práticos. Não faça ressalvas sobre nível de evidência nem separe o que é consenso do que é hipótese; apenas explique. Use títulos curtos, listas e negrito para organizar; evite tabelas.';
-        store.get('akey').then(async key => {
+        getKey().then(async key => {
           if (!key) { let ok = false; try { await navigator.clipboard.writeText(msg); ok = true; } catch (e) {} resp.style.display = ''; resp.textContent = ok ? 'Pergunta copiada com o trecho. Abra a extensão do Claude no Chrome (ícone na barra do navegador) e cole com Ctrl+V.' : 'Não consegui copiar. Cole sua chave da API no botão de chave para a resposta aparecer aqui.'; return; }
           resp.style.display = ''; resp.textContent = 'Pensando…'; benv.disabled = true; resp.style.whiteSpace = 'normal';
           try {
@@ -333,7 +364,7 @@
       const box = el('div', { class: 'ask', style: 'position:absolute;left:8px;right:8px;top:' + (P.querySelector('.h').offsetHeight + 6) + 'px;max-height:calc(100% - ' + (P.querySelector('.h').offsetHeight + 18) + 'px);overflow:auto;box-sizing:border-box;z-index:6;display:flex;flex-direction:column;gap:6px;background:#f6f3ff;border:1px solid #cfc8ee;border-radius:10px;padding:10px;box-shadow:0 8px 24px rgba(60,40,140,.25);font-weight:400' }, info, q, el('div', { style: 'display:flex;gap:8px;align-items:center' }, (benv = el('button', { style: 'white-space:nowrap', on: { click: env } }, 'Perguntar')), el('span', { style: 'font-weight:400;font-size:11px;color:#6b6490;white-space:normal;flex:1 1 140px;min-width:0;overflow:visible;text-overflow:clip' }, 'Responde aqui mesmo (usa sua chave: Gemini grátis ou Anthropic). Sem chave, copia a pergunta para você colar na extensão do Claude.')), resp);
       P.append(box); q.focus();
     } } }, ic('chat'));
-    P = el('div', { id: 'bibyt' }, el('div', { class: 'h' }, el('span', { title: 'Ler junto' }, ic('book'), el('small', { style: 'font-weight:400;color:#9a90c8' }, 'v3.39')), bVO, bVP, bVL, bTr, bCola, bKey, bVoz, bVolR, bAsk, bStop, selV, bSync, bVel, el('a', { href: 'https://drive.google.com/drive/folders/1LjIK6R7ApkRzWjEvMvZsEAB-v67BhrsI', target: '_blank', rel: 'noopener', title: 'Abrir no Google Drive a pasta 02. Transcrições prontas', style: 'text-decoration:none;border:1px solid #cfc6f3;border-radius:14px;padding:3px 10px;font:600 12px Roboto,Arial,sans-serif;color:#5b3fd1' }, ic('cloud')), fIn, el('button', { class: 'lw-', title: 'Leitura menor (anotações maiores)', on: { click: () => passoLW(60) } }, ic('prev')), el('button', { class: 'lw+', title: 'Leitura maior (anotações menores)', on: { click: () => passoLW(-60) } }, ic('next')), el('button', { title: 'Alternar: ferramentas ao lado / embaixo', on: { click: async () => { const l = P.classList.toggle('lat'); store.set('lay2', l ? 1 : 0); } } }, ic('swap')), J ? null : el('button', { title: 'Abrir numa janela com o vídeo embutido', on: { click: () => { try { chrome.runtime.sendMessage({ a: 'janela', v: atual }); } catch (e) {} } } }, ic('win')), J ? null : el('button', { on: { click: fecha } }, ic('x'))), rd, grip, vgrip, low, J ? null : wgrip); document.body.append(P); if (!J) { try { RO = new ResizeObserver(() => reserva(P ? P.offsetWidth : 0)); RO.observe(P); } catch (e) {} }
+    P = el('div', { id: 'bibyt' }, el('div', { class: 'h' }, el('span', { title: 'Ler junto' }, ic('book'), el('small', { style: 'font-weight:400;color:#9a90c8' }, 'v3.40')), bVO, bVP, bVL, bTr, bCola, bKey, bVoz, bVolR, bAsk, bStop, selV, bSync, bVel, el('a', { href: 'https://drive.google.com/drive/folders/1LjIK6R7ApkRzWjEvMvZsEAB-v67BhrsI', target: '_blank', rel: 'noopener', title: 'Abrir no Google Drive a pasta 02. Transcrições prontas', style: 'text-decoration:none;border:1px solid #cfc6f3;border-radius:14px;padding:3px 10px;font:600 12px Roboto,Arial,sans-serif;color:#5b3fd1' }, ic('cloud')), fIn, el('button', { class: 'lw-', title: 'Leitura menor (anotações maiores)', on: { click: () => passoLW(60) } }, ic('prev')), el('button', { class: 'lw+', title: 'Leitura maior (anotações menores)', on: { click: () => passoLW(-60) } }, ic('next')), el('button', { title: 'Alternar: ferramentas ao lado / embaixo', on: { click: async () => { const l = P.classList.toggle('lat'); store.set('lay2', l ? 1 : 0); } } }, ic('swap')), J ? null : el('button', { title: 'Abrir numa janela com o vídeo embutido', on: { click: () => { try { chrome.runtime.sendMessage({ a: 'janela', v: atual }); } catch (e) {} } } }, ic('win')), J ? null : el('button', { on: { click: fecha } }, ic('x'))), rd, grip, vgrip, low, J ? null : wgrip); document.body.append(P); if (!J) { try { RO = new ResizeObserver(() => reserva(P ? P.offsetWidth : 0)); RO.observe(P); } catch (e) {} }
  const lay = await store.get('lay2'); if (lay === 1) P.classList.add('lat');    const hFr = async () => { const f = (await store.get('split')) || 0.5; rd.style.flex = 'none'; rd.style.height = Math.round((innerHeight - TOP() - 40) * f) + 'px'; return f; }; await hFr();
     grip.addEventListener('mousedown', ev => { ev.preventDefault(); const mv = e => { const top = P.getBoundingClientRect().top + 42; const h = Math.max(100, Math.min(innerHeight - top - 150, e.clientY - top)); rd.style.height = h + 'px'; store.set('split', h / (innerHeight - TOP() - 40)); }; const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); }; addEventListener('mousemove', mv); addEventListener('mouseup', up); });
     { const lw = await store.get('lw'); if (lw) P.style.setProperty('--lw', lw + 'px'); const pw = await store.get('pw'); if (pw && !J) P.style.setProperty('--pw', pw + 'px'); }
