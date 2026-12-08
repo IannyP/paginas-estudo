@@ -30,6 +30,36 @@
     if (!r.ok) { let m = ''; try { m = (await r.json()).error.message; } catch (e) {} if (/credit balance/i.test(m)) m = 'sua conta de API está sem crédito (adicione em console.anthropic.com > Plans & Billing)'; throw new Error('Erro ' + r.status + (m ? ': ' + m : '')); }
     const j = await r.json(); return (j.content || []).map(x => x.text || '').join('').trim();
   };
+  const mdHtml = t => {
+    const esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const inl = x => esc(x).replace(/`([^`]+)`/g, '<code style="background:#efeaff;padding:0 4px;border-radius:4px">$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>');
+    const out = []; let lst = null;
+    const fecha = () => { if (lst) { out.push('</' + lst + '>'); lst = null; } };
+    for (const raw of String(t).split('\n')) {
+      const l = raw.trimEnd(); let m;
+      if (!l.trim()) { fecha(); continue; }
+      if ((m = l.match(/^\s*#{1,6}\s+(.*)$/))) { fecha(); out.push('<div style="font-weight:700;margin:8px 0 2px">' + inl(m[1]) + '</div>'); }
+      else if ((m = l.match(/^\s*[-*•]\s+(.*)$/))) { if (lst !== 'ul') { fecha(); out.push('<ul style="margin:4px 0 4px 18px;padding:0">'); lst = 'ul'; } out.push('<li>' + inl(m[1]) + '</li>'); }
+      else if ((m = l.match(/^\s*\d+[.)]\s+(.*)$/))) { if (lst !== 'ol') { fecha(); out.push('<ol style="margin:4px 0 4px 20px;padding:0">'); lst = 'ol'; } out.push('<li>' + inl(m[1]) + '</li>'); }
+      else if (/^\s*\|?[-: |]+\|?\s*$/.test(l) && l.includes('-')) { /* linha separadora de tabela */ }
+      else { fecha(); out.push('<p style="margin:4px 0">' + inl(l.replace(/^\s*\|\s*|\s*\|\s*$/g, '').replace(/\s*\|\s*/g, ' · ')) + '</p>'); }
+    }
+    fecha(); return out.join('');
+  };
+  const llmStream = async (key, system, user, max, fast, onText) => {
+    if (/^sk-ant-/.test(key)) { const t = await llm(key, system, user, max, fast); onText(t); return t; }
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:streamGenerateContent?alt=sse';
+    const mk = th => JSON.stringify({ systemInstruction: system ? { parts: [{ text: system }] } : undefined, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: Object.assign({ maxOutputTokens: Math.max(max, 4000) }, th ? { thinkingConfig: { thinkingBudget: 0 } } : {}) });
+    let r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: mk(true) });
+    if (r.status === 400) r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: mk(false) });
+    if (!r.ok) { let m = ''; try { m = (await r.json()).error.message; } catch (e) {} if (r.status === 429) m = 'limite gratuito do Gemini atingido; tente de novo em alguns minutos'; throw new Error('Erro ' + r.status + (m ? ': ' + m : '')); }
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', acc = '';
+    for (;;) {
+      const { value, done } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true });
+      let k; while ((k = buf.indexOf('\n')) >= 0) { const ln = buf.slice(0, k).trim(); buf = buf.slice(k + 1); if (!ln.startsWith('data:')) continue; try { const j = JSON.parse(ln.slice(5)); const tx = ((j.candidates || [])[0]?.content?.parts || []).map(x => x.text || '').join(''); if (tx) { acc += tx; onText(acc); } } catch (e) {} }
+    }
+    return acc;
+  };
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const video = () => J ? J.fake : ($('video.html5-main-video') || $('video'));
   const TOP = () => J ? J.top() : 56;
@@ -289,12 +319,12 @@
       const env = () => {
         const d = q.value.trim(); if (!d) { q.focus(); return; }
         const tit = (META.titulo || tituloAtual() || '').trim();
-        const msg = 'Estou estudando a aula em vídeo "' + tit + '" (' + (video() ? tf(video().currentTime) : '') + '). Trecho da transcrição:\n\n' + trecho.slice(0, 3500) + '\n\nMinha dúvida: ' + d + '\n\nResponda em português, de forma didática, separando o que é bem estabelecido do que é só hipótese.';
+        const msg = 'Estou estudando a aula em vídeo "' + tit + '" (' + (video() ? tf(video().currentTime) : '') + '). Trecho da transcrição:\n\n' + trecho.slice(0, 3500) + '\n\nMinha dúvida: ' + d + '\n\nResponda em português, de forma didática e objetiva (no máximo uns 200 palavras), separando o que é bem estabelecido do que é só hipótese. Use texto simples, com no máximo listas curtas, sem tabelas.';
         store.get('akey').then(async key => {
           if (!key) { let ok = false; try { await navigator.clipboard.writeText(msg); ok = true; } catch (e) {} resp.style.display = ''; resp.textContent = ok ? 'Pergunta copiada com o trecho. Abra a extensão do Claude no Chrome (ícone na barra do navegador) e cole com Ctrl+V.' : 'Não consegui copiar. Cole sua chave da API no botão de chave para a resposta aparecer aqui.'; return; }
-          resp.style.display = ''; resp.textContent = 'Pensando…'; benv.disabled = true;
+          resp.style.display = ''; resp.textContent = 'Pensando…'; benv.disabled = true; resp.style.whiteSpace = 'normal';
           try {
-            resp.textContent = (await llm(key, '', msg, 1500, false)) || 'Sem resposta.';
+            const fim = await llmStream(key, '', msg, 1500, false, tx => { resp.innerHTML = mdHtml(tx); }); if (!fim) resp.textContent = 'Sem resposta.';
           } catch (e) { resp.textContent = 'Não consegui responder: ' + (e.message || e); }
           benv.disabled = false;
         });
@@ -303,7 +333,7 @@
       const box = el('div', { class: 'ask', style: 'position:absolute;left:8px;right:8px;top:' + (P.querySelector('.h').offsetHeight + 6) + 'px;max-height:calc(100% - ' + (P.querySelector('.h').offsetHeight + 18) + 'px);overflow:auto;box-sizing:border-box;z-index:6;display:flex;flex-direction:column;gap:6px;background:#f6f3ff;border:1px solid #cfc8ee;border-radius:10px;padding:10px;box-shadow:0 8px 24px rgba(60,40,140,.25);font-weight:400' }, info, q, el('div', { style: 'display:flex;gap:8px;align-items:center' }, (benv = el('button', { style: 'white-space:nowrap', on: { click: env } }, 'Perguntar')), el('span', { style: 'font-weight:400;font-size:11px;color:#6b6490;white-space:normal;flex:1 1 140px;min-width:0;overflow:visible;text-overflow:clip' }, 'Responde aqui mesmo (usa sua chave: Gemini grátis ou Anthropic). Sem chave, copia a pergunta para você colar na extensão do Claude.')), resp);
       P.append(box); q.focus();
     } } }, ic('chat'));
-    P = el('div', { id: 'bibyt' }, el('div', { class: 'h' }, el('span', { title: 'Ler junto' }, ic('book'), el('small', { style: 'font-weight:400;color:#9a90c8' }, 'v3.36')), bVO, bVP, bVL, bTr, bCola, bKey, bVoz, bVolR, bAsk, bStop, selV, bSync, bVel, el('a', { href: 'https://drive.google.com/drive/folders/1LjIK6R7ApkRzWjEvMvZsEAB-v67BhrsI', target: '_blank', rel: 'noopener', title: 'Abrir no Google Drive a pasta 02. Transcrições prontas', style: 'text-decoration:none;border:1px solid #cfc6f3;border-radius:14px;padding:3px 10px;font:600 12px Roboto,Arial,sans-serif;color:#5b3fd1' }, ic('cloud')), fIn, el('button', { class: 'lw-', title: 'Leitura menor (anotações maiores)', on: { click: () => passoLW(60) } }, ic('prev')), el('button', { class: 'lw+', title: 'Leitura maior (anotações menores)', on: { click: () => passoLW(-60) } }, ic('next')), el('button', { title: 'Alternar: ferramentas ao lado / embaixo', on: { click: async () => { const l = P.classList.toggle('lat'); store.set('lay2', l ? 1 : 0); } } }, ic('swap')), J ? null : el('button', { title: 'Abrir numa janela com o vídeo embutido', on: { click: () => { try { chrome.runtime.sendMessage({ a: 'janela', v: atual }); } catch (e) {} } } }, ic('win')), J ? null : el('button', { on: { click: fecha } }, ic('x'))), rd, grip, vgrip, low, J ? null : wgrip); document.body.append(P); if (!J) { try { RO = new ResizeObserver(() => reserva(P ? P.offsetWidth : 0)); RO.observe(P); } catch (e) {} }
+    P = el('div', { id: 'bibyt' }, el('div', { class: 'h' }, el('span', { title: 'Ler junto' }, ic('book'), el('small', { style: 'font-weight:400;color:#9a90c8' }, 'v3.37')), bVO, bVP, bVL, bTr, bCola, bKey, bVoz, bVolR, bAsk, bStop, selV, bSync, bVel, el('a', { href: 'https://drive.google.com/drive/folders/1LjIK6R7ApkRzWjEvMvZsEAB-v67BhrsI', target: '_blank', rel: 'noopener', title: 'Abrir no Google Drive a pasta 02. Transcrições prontas', style: 'text-decoration:none;border:1px solid #cfc6f3;border-radius:14px;padding:3px 10px;font:600 12px Roboto,Arial,sans-serif;color:#5b3fd1' }, ic('cloud')), fIn, el('button', { class: 'lw-', title: 'Leitura menor (anotações maiores)', on: { click: () => passoLW(60) } }, ic('prev')), el('button', { class: 'lw+', title: 'Leitura maior (anotações menores)', on: { click: () => passoLW(-60) } }, ic('next')), el('button', { title: 'Alternar: ferramentas ao lado / embaixo', on: { click: async () => { const l = P.classList.toggle('lat'); store.set('lay2', l ? 1 : 0); } } }, ic('swap')), J ? null : el('button', { title: 'Abrir numa janela com o vídeo embutido', on: { click: () => { try { chrome.runtime.sendMessage({ a: 'janela', v: atual }); } catch (e) {} } } }, ic('win')), J ? null : el('button', { on: { click: fecha } }, ic('x'))), rd, grip, vgrip, low, J ? null : wgrip); document.body.append(P); if (!J) { try { RO = new ResizeObserver(() => reserva(P ? P.offsetWidth : 0)); RO.observe(P); } catch (e) {} }
  const lay = await store.get('lay2'); if (lay === 1) P.classList.add('lat');    const hFr = async () => { const f = (await store.get('split')) || 0.5; rd.style.flex = 'none'; rd.style.height = Math.round((innerHeight - TOP() - 40) * f) + 'px'; return f; }; await hFr();
     grip.addEventListener('mousedown', ev => { ev.preventDefault(); const mv = e => { const top = P.getBoundingClientRect().top + 42; const h = Math.max(100, Math.min(innerHeight - top - 150, e.clientY - top)); rd.style.height = h + 'px'; store.set('split', h / (innerHeight - TOP() - 40)); }; const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); }; addEventListener('mousemove', mv); addEventListener('mouseup', up); });
     { const lw = await store.get('lw'); if (lw) P.style.setProperty('--lw', lw + 'px'); const pw = await store.get('pw'); if (pw && !J) P.style.setProperty('--pw', pw + 'px'); }
