@@ -26,7 +26,7 @@ small{color:#7a6fa6}
 <button class="main" id="pp">▶ Ler em voz alta</button><button id="pv" title="Parágrafo anterior">⏮</button><button id="nx" title="Próximo parágrafo">⏭</button><button id="sp">⏹ Parar</button>
 <label>Velocidade <input type="range" id="rt" min=".6" max="2" step=".05"><span id="rl"></span></label>
 <label>Volume <input type="range" id="vo" min="0" max="1" step=".05"><span id="vl"></span></label>
-<select id="vz"></select><button id="ts">🔊 Testar voz</button>
+<select id="vz"></select><button id="ts">🔊 Testar voz</button><button id="ta2">🔎 Testar todas as vozes</button>
 <div id="st"></div></div></div>
 <div id="cola"><p>Cole aqui o texto da aula (ou abra esta página pelo botão “Abrir leitor em voz” da Mesa de Estudo):</p><textarea id="ta" placeholder="Cole o texto…"></textarea><p><button class="main" id="ok">Usar este texto</button></p></div>
 <main id="rd"></main>
@@ -68,6 +68,11 @@ vz.onchange=()=>{sv('voz',vz.value);if(est==='lendo')fala()};
 $('#ts').onclick=()=>{if(!SS)return;acorda();para();est='parado';pinta();const u=mk('Olá, Ianny. Esta é a voz que vai ler o seu material de estudo.');let t1=Date.now();const v=voz();st.textContent='Testando: '+(v?v.name:'voz padrão do aparelho')+' · '+vozes.length+' voz(es) em português';
  u.onstart=()=>{t1=Date.now()};u.onend=()=>{if(Date.now()-t1<600){if(vz.value!=='__def'){vz.value='__def';sv('voz','__def');st.textContent='Essa voz não produziu som. Troquei para a voz padrão; toque em Testar voz de novo.'}else st.textContent='Sem som: aumente o volume do aparelho e desligue o modo silencioso (iPhone).'}else st.textContent='Se você ouviu, está tudo certo.'};u.onerror=ev=>{st.textContent='Erro ao falar: '+(ev.error||'desconhecido')};
  try{SS.resume()}catch(e){}SS.speak(u)};
+
+$('#ta2').onclick=async()=>{if(!SS)return;acorda();para();est='parado';pinta();gv();const lista=[...vozes.map(v=>({v,n:v.name+' ('+v.lang+')'})),{v:null,n:'Voz padrão do aparelho'}];
+ for(let i=0;i<lista.length;i++){const it=lista[i];st.textContent='Testando '+(i+1)+' de '+lista.length+': '+it.n+'  — se você ouviu, escolha esta voz na lista.';
+  await new Promise(res=>{const u=new SpeechSynthesisUtterance('Voz '+(i+1)+'. Esta é a voz para estudar.');if(it.v){u.voice=it.v;u.lang=it.v.lang}else u.lang='pt-BR';u.volume=+vo.value;u.rate=+rt.value;window.__u=u;u.onend=u.onerror=()=>setTimeout(res,500);try{SS.resume()}catch(e){}SS.speak(u)})}
+ st.textContent='Fim do teste. Escolha na lista a voz que você ouviu. Se nenhuma tocou, o Safari está bloqueando a fala nesta página.'};
 function monta(d){segs=[];W=[];$('#cola').style.display='none';$('#tt').textContent=d.n||'Leitor em voz alta';document.title=d.n||'Leitor em voz alta';const rd=$('#rd');rd.replaceChildren();
  (d.s||[]).forEach((x,i)=>{const lab=x[0]||'',txt=String(x[1]||'').trim();if(!txt)return;const p=document.createElement('p');p.className='s';const t=document.createElement('span');t.className='t';t.textContent=lab||('¶'+(segs.length+1));p.append(t);const sg={txt,p,i0:W.length};
   txt.split(/\s+/).filter(Boolean).forEach(w=>{const s=document.createElement('span');s.className='w';s.textContent=w;W.push(s);p.append(' ',s)});
