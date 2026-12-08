@@ -16,7 +16,7 @@
   const ic = n => { const w = document.createElement('span'); w.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICS[n] || '') + '</svg>'; return w.firstChild; };
   const setI = (b, n) => b.replaceChildren(ic(n));
   const llm = async (key, system, user, max, fast) => {
-    if (/^AIza/.test(key)) {
+    if (!/^sk-ant-/.test(key)) {
       let r = null;
       for (let t = 0; t < 4; t++) {
         r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ systemInstruction: system ? { parts: [{ text: system }] } : undefined, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { maxOutputTokens: Math.max(max, 8000) } }) });
@@ -251,7 +251,7 @@
       if (bTr.dataset.on) return;
       const og = CUES.orig; if (!og || !og.length) { toast0('Ainda não há transcrição original para traduzir.'); return; }
       let key = await store.get('akey');
-      if (!key) { key = (prompt('Cole sua chave de API: Gemini (grátis, começa com AIza, crie em aistudio.google.com/apikey) ou Anthropic (sk-ant-…). Ela fica salva só neste navegador.') || '').trim(); if (!key) return; store.set('akey', key); }
+      if (!key) { key = (prompt('Cole sua chave de API: Gemini (grátis, crie em aistudio.google.com/apikey) ou Anthropic (sk-ant-…). Ela fica salva só neste navegador.') || '').trim(); if (!key) return; store.set('akey', key); }
       bTr.dataset.on = '1'; const lote = 70, B = []; for (let i = 0; i < og.length; i += lote) B.push(og.slice(i, i + lote));
       const out = new Array(B.length); let feitos = 0;
       const chama = async (b, n) => {
@@ -260,7 +260,7 @@
         return a.map(String);
       };
       try {
-        let k = 0; await Promise.all((/^AIza/.test(key) ? [0] : [0, 1, 2]).map(async () => { while (k < B.length) { const i = k++; out[i] = await chama(B[i], 0); feitos++; bTr.textContent = Math.round(feitos / B.length * 100) + '%'; } }));
+        let k = 0; await Promise.all((!/^sk-ant-/.test(key) ? [0] : [0, 1, 2]).map(async () => { while (k < B.length) { const i = k++; out[i] = await chama(B[i], 0); feitos++; bTr.textContent = Math.round(feitos / B.length * 100) + '%'; } }));
         const pt = []; B.forEach((b, i) => b.forEach((c, j) => pt.push({ t: c.t, s: out[i][j] })));
         store.set('tp2:' + atual, pt); store.set('ver:' + atual, 'pt'); toast0('Tradução pronta.'); abre2();
       } catch (e) { toast0('Não consegui traduzir: ' + (e.message || e)); setI(bTr, 'globe'); delete bTr.dataset.on; }
@@ -269,7 +269,7 @@
       const atu = await store.get('akey'); const n = prompt(atu ? 'Já há uma chave salva (termina em …' + String(atu).slice(-4) + '). Cole a nova chave para trocar, ou deixe vazio e confirme para APAGAR.' : 'Cole a chave: Gemini (AIza…, grátis em aistudio.google.com/apikey) ou Anthropic (sk-ant-…).', '');
       if (n === null) return; const v = n.trim();
       if (!v) { store.set('akey', ''); toast0('Chave apagada.'); return; }
-      if (!/^(sk-ant-|AIza)/.test(v)) { toast0('Essa chave não parece certa (deve começar com AIza ou sk-ant-).'); return; }
+      if (v.length < 20 || /\s/.test(v)) { toast0('Essa chave não parece certa.'); return; }
       store.set('akey', v); toast0('Chave salva.');
     } } }, ic('key'));
     const bCola = el('button', { title: 'Colar uma tradução pronta (texto com minutos, ex.: 0:00 Olá…)', on: { click: () => {
@@ -302,7 +302,7 @@
       const box = el('div', { class: 'ask', style: 'flex-basis:100%;display:flex;flex-direction:column;gap:6px;background:#f6f3ff;border:1px solid #cfc8ee;border-radius:10px;padding:10px' }, info, q, el('div', { style: 'display:flex;gap:8px;align-items:center' }, (benv = el('button', { style: 'white-space:nowrap', on: { click: env } }, 'Perguntar')), el('span', { style: 'font-weight:400;font-size:11px;color:#6b6490' }, 'Responde aqui mesmo (usa sua chave: Gemini grátis ou Anthropic). Sem chave, copia a pergunta para você colar na extensão do Claude.')), resp);
       P.querySelector('.h').append(box); q.focus();
     } } }, ic('chat'));
-    P = el('div', { id: 'bibyt' }, el('div', { class: 'h' }, el('span', { title: 'Ler junto' }, ic('book'), el('small', { style: 'font-weight:400;color:#9a90c8' }, 'v3.34')), bVO, bVP, bVL, bTr, bCola, bKey, bVoz, bVolR, bAsk, bStop, selV, bSync, bVel, el('a', { href: 'https://drive.google.com/drive/folders/1LjIK6R7ApkRzWjEvMvZsEAB-v67BhrsI', target: '_blank', rel: 'noopener', title: 'Abrir no Google Drive a pasta 02. Transcrições prontas', style: 'text-decoration:none;border:1px solid #cfc6f3;border-radius:14px;padding:3px 10px;font:600 12px Roboto,Arial,sans-serif;color:#5b3fd1' }, ic('cloud')), fIn, el('button', { class: 'lw-', title: 'Leitura menor (anotações maiores)', on: { click: () => passoLW(60) } }, ic('prev')), el('button', { class: 'lw+', title: 'Leitura maior (anotações menores)', on: { click: () => passoLW(-60) } }, ic('next')), el('button', { title: 'Alternar: ferramentas ao lado / embaixo', on: { click: async () => { const l = P.classList.toggle('lat'); store.set('lay2', l ? 1 : 0); } } }, ic('swap')), J ? null : el('button', { title: 'Abrir numa janela com o vídeo embutido', on: { click: () => { try { chrome.runtime.sendMessage({ a: 'janela', v: atual }); } catch (e) {} } } }, ic('win')), J ? null : el('button', { on: { click: fecha } }, ic('x'))), rd, grip, vgrip, low, J ? null : wgrip); document.body.append(P); if (!J) { try { RO = new ResizeObserver(() => reserva(P ? P.offsetWidth : 0)); RO.observe(P); } catch (e) {} }
+    P = el('div', { id: 'bibyt' }, el('div', { class: 'h' }, el('span', { title: 'Ler junto' }, ic('book'), el('small', { style: 'font-weight:400;color:#9a90c8' }, 'v3.35')), bVO, bVP, bVL, bTr, bCola, bKey, bVoz, bVolR, bAsk, bStop, selV, bSync, bVel, el('a', { href: 'https://drive.google.com/drive/folders/1LjIK6R7ApkRzWjEvMvZsEAB-v67BhrsI', target: '_blank', rel: 'noopener', title: 'Abrir no Google Drive a pasta 02. Transcrições prontas', style: 'text-decoration:none;border:1px solid #cfc6f3;border-radius:14px;padding:3px 10px;font:600 12px Roboto,Arial,sans-serif;color:#5b3fd1' }, ic('cloud')), fIn, el('button', { class: 'lw-', title: 'Leitura menor (anotações maiores)', on: { click: () => passoLW(60) } }, ic('prev')), el('button', { class: 'lw+', title: 'Leitura maior (anotações menores)', on: { click: () => passoLW(-60) } }, ic('next')), el('button', { title: 'Alternar: ferramentas ao lado / embaixo', on: { click: async () => { const l = P.classList.toggle('lat'); store.set('lay2', l ? 1 : 0); } } }, ic('swap')), J ? null : el('button', { title: 'Abrir numa janela com o vídeo embutido', on: { click: () => { try { chrome.runtime.sendMessage({ a: 'janela', v: atual }); } catch (e) {} } } }, ic('win')), J ? null : el('button', { on: { click: fecha } }, ic('x'))), rd, grip, vgrip, low, J ? null : wgrip); document.body.append(P); if (!J) { try { RO = new ResizeObserver(() => reserva(P ? P.offsetWidth : 0)); RO.observe(P); } catch (e) {} }
  const lay = await store.get('lay2'); if (lay === 1) P.classList.add('lat');    const hFr = async () => { const f = (await store.get('split')) || 0.5; rd.style.flex = 'none'; rd.style.height = Math.round((innerHeight - TOP() - 40) * f) + 'px'; return f; }; await hFr();
     grip.addEventListener('mousedown', ev => { ev.preventDefault(); const mv = e => { const top = P.getBoundingClientRect().top + 42; const h = Math.max(100, Math.min(innerHeight - top - 150, e.clientY - top)); rd.style.height = h + 'px'; store.set('split', h / (innerHeight - TOP() - 40)); }; const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); }; addEventListener('mousemove', mv); addEventListener('mouseup', up); });
     { const lw = await store.get('lw'); if (lw) P.style.setProperty('--lw', lw + 'px'); const pw = await store.get('pw'); if (pw && !J) P.style.setProperty('--pw', pw + 'px'); }
